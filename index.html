@@ -8,13 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lustre">
-<title>Lustre — Detailing assistant</title>
+<title>Lustre</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <meta name="google-client-id" content="329202705786-pm5hn7gblp813asv6tbt2llur99oockv.apps.googleusercontent.com">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#080a09;--bg-2:#0b0f0c;--bg-3:#060807;--body-bg:radial-gradient(900px 620px at 50% -14%,rgba(var(--g-rgb),.14),transparent 64%),radial-gradient(780px 620px at 108% 102%,rgba(var(--g2-rgb),.09),transparent 68%),radial-gradient(560px 420px at -8% 76%,rgba(var(--g-rgb),.055),transparent 70%),linear-gradient(180deg,var(--bg-2) 0%,var(--bg) 46%,var(--bg-3) 100%);--card:linear-gradient(180deg,rgba(25,32,27,.96),rgba(15,20,17,.98));--card2:rgb(27,33,29);--field:rgb(14,18,16);--field2:rgb(16,21,18);--sheet-top:rgb(20,26,22);--dock:rgba(20,25,22,.9);--msg-a:rgb(34,43,37);--msg-b:rgb(26,33,29);--line:rgba(255,255,255,.085);--line2:rgba(255,255,255,.13);--text:#f4f7f5;--mute:#a7b4ad;--g:rgb(61,255,133);--g2:rgb(20,184,90);--warn:rgb(255,201,61);--bad:rgb(255,107,91);--g-rgb:61,255,133;--g2-rgb:20,184,90;--warn-rgb:255,201,61;--bad-rgb:255,107,91;--on-accent:rgb(4,18,10);--on-warn:rgb(32,24,0);--switch-off:rgb(42,52,46);--switch-knob:rgb(201,214,207);--placeholder:rgb(125,139,131);--check-line:rgb(74,90,80);--wire-body:rgb(13,17,15);--wire-stroke:rgb(57,72,63);--wire-glass:rgb(51,65,57);--wire-panel:rgb(24,32,27);--wire-panel-stroke:rgb(59,74,65);--wire-text:rgb(223,233,227);--wire-label:rgb(191,232,207);--scroll-a:rgb(44,58,50);--scroll-b:rgb(31,41,36);--scroll-hover:rgb(15,125,61);--logo-in:rgb(38,48,42);--logo-out:rgb(9,12,10);--logo-hi:rgb(234,255,242);--logo-dot:rgb(196,255,219);--bad-hi:rgb(255,209,203);--theme-color:#080a09;--serif:'Fraunces',Georgia,serif;--sans:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--ease:cubic-bezier(.2,.8,.2,1);--ease-out:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);--slow:.58s}
+:root{--bg:#080a09;--bg-2:#0b0f0c;--bg-3:#060807;--body-bg:radial-gradient(900px 620px at 50% -14%,rgba(var(--g-rgb),.14),transparent 64%),radial-gradient(780px 620px at 108% 102%,rgba(var(--g2-rgb),.09),transparent 68%),radial-gradient(560px 420px at -8% 76%,rgba(var(--g-rgb),.055),transparent 70%),linear-gradient(180deg,var(--bg-2) 0%,var(--bg) 46%,var(--bg-3) 100%);--card:linear-gradient(180deg,rgba(25,32,27,.96),rgba(15,20,17,.98));--card2:rgb(27,33,29);--field:rgb(14,18,16);--field2:rgb(16,21,18);--sheet-top:rgb(20,26,22);--dock:rgba(20,25,22,.9);--msg-a:rgb(34,43,37);--msg-b:rgb(26,33,29);--line:rgba(255,255,255,.085);--line2:rgba(255,255,255,.13);--text:#f4f7f5;--mute:#a7b4ad;--g:rgb(61,255,133);--g2:rgb(20,184,90);--warn:rgb(255,201,61);--bad:rgb(255,107,91);--g-rgb:61,255,133;--g2-rgb:20,184,90;--warn-rgb:255,201,61;--bad-rgb:255,107,91;--on-accent:rgb(4,18,10);--on-warn:rgb(32,24,0);--switch-off:rgb(42,52,46);--switch-knob:rgb(201,214,207);--placeholder:rgb(125,139,131);--check-line:rgb(74,90,80);--wire-body:rgb(13,17,15);--wire-stroke:rgb(57,72,63);--wire-glass:rgb(51,65,57);--wire-panel:rgb(24,32,27);--wire-panel-stroke:rgb(59,74,65);--wire-text:rgb(223,233,227);--wire-label:rgb(191,232,207);--scroll-a:rgb(44,58,50);--scroll-b:rgb(31,41,36);--scroll-hover:rgb(15,125,61);--logo-in:rgb(38,48,42);--logo-out:rgb(9,12,10);--logo-hi:rgb(234,255,242);--logo-dot:rgb(196,255,219);--bad-hi:rgb(255,209,203);--theme-color:#080a09;--serif:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--ease:cubic-bezier(.2,.8,.2,1);--ease-out:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);--slow:.58s}
 html[data-theme="signal"]{--bg:#0b0806;--bg-2:#120d08;--bg-3:#070504;--body-bg:radial-gradient(900px 620px at 50% -14%,rgba(var(--g-rgb),.16),transparent 64%),radial-gradient(780px 620px at 108% 102%,rgba(var(--g2-rgb),.1),transparent 68%),radial-gradient(560px 420px at -8% 76%,rgba(var(--g-rgb),.06),transparent 70%),linear-gradient(180deg,var(--bg-2) 0%,var(--bg) 46%,var(--bg-3) 100%);--card:linear-gradient(180deg,rgba(40,30,21,.96),rgba(20,14,9,.98));--card2:rgb(37,26,16);--field:rgb(18,13,8);--field2:rgb(23,16,10);--sheet-top:rgb(29,20,12);--dock:rgba(28,20,13,.92);--msg-a:rgb(49,36,23);--msg-b:rgb(34,24,15);--line:rgba(255,244,228,.13);--line2:rgba(255,244,228,.21);--text:#fff8ec;--mute:#d3c3ad;--g:#ffb020;--g2:#d47a00;--warn:#66d9ff;--bad:#ff5f4d;--g-rgb:255,176,32;--g2-rgb:212,122,0;--warn-rgb:102,217,255;--bad-rgb:255,95,77;--on-accent:#1a1000;--on-warn:#001820;--switch-off:#3b2c1c;--switch-knob:#f5e6d2;--placeholder:#a9957d;--check-line:#6d573e;--wire-body:#120d08;--wire-stroke:#5b4631;--wire-glass:#5a442c;--wire-panel:#251a10;--wire-panel-stroke:#644d35;--wire-text:#f5e8d8;--wire-label:#ffd9a3;--scroll-a:#3b2c1c;--scroll-b:#2a1e12;--scroll-hover:#d47a00;--logo-in:#3a2a16;--logo-out:#0a0603;--logo-hi:#fff2c9;--logo-dot:#ffe2a3;--bad-hi:#ffd0c8;--theme-color:#0b0806}
 html[data-theme="cobalt"]{--bg:#05080f;--bg-2:#08101c;--bg-3:#03050a;--body-bg:radial-gradient(900px 620px at 50% -14%,rgba(var(--g-rgb),.14),transparent 64%),radial-gradient(780px 620px at 108% 102%,rgba(var(--g2-rgb),.1),transparent 68%),radial-gradient(560px 420px at -8% 76%,rgba(var(--g-rgb),.05),transparent 70%),linear-gradient(180deg,var(--bg-2) 0%,var(--bg) 46%,var(--bg-3) 100%);--card:linear-gradient(180deg,rgba(22,34,55,.97),rgba(10,17,30,.99));--card2:rgb(18,30,50);--field:rgb(8,14,24);--field2:rgb(11,18,32);--sheet-top:rgb(18,29,48);--dock:rgba(12,21,36,.92);--msg-a:rgb(26,44,72);--msg-b:rgb(15,26,45);--line:rgba(214,242,255,.14);--line2:rgba(214,242,255,.22);--text:#eef8ff;--mute:#a9bfd4;--g:#35e6ff;--g2:#0a9cbd;--warn:#ffd34d;--bad:#ff6b7a;--g-rgb:53,230,255;--g2-rgb:10,156,189;--warn-rgb:255,211,77;--bad-rgb:255,107,122;--on-accent:#00161c;--on-warn:#231800;--switch-off:#1c2d44;--switch-knob:#d7edf8;--placeholder:#7f9bb2;--check-line:#3d5d79;--wire-body:#08101c;--wire-stroke:#2c4a66;--wire-glass:#2b4761;--wire-panel:#0f2033;--wire-panel-stroke:#375c7d;--wire-text:#e3f5ff;--wire-label:#bfefff;--scroll-a:#1c2d44;--scroll-b:#142235;--scroll-hover:#0a9cbd;--logo-in:#18314d;--logo-out:#03060c;--logo-hi:#dff8ff;--logo-dot:#bff4ff;--bad-hi:#ffd0d5;--theme-color:#05080f}
 html[data-theme="contrast"]{--bg:#000000;--bg-2:#080808;--bg-3:#000000;--body-bg:radial-gradient(900px 620px at 50% -14%,rgba(var(--g-rgb),.1),transparent 64%),radial-gradient(780px 620px at 108% 102%,rgba(var(--g2-rgb),.07),transparent 68%),radial-gradient(560px 420px at -8% 76%,rgba(var(--g-rgb),.04),transparent 70%),linear-gradient(180deg,var(--bg-2) 0%,var(--bg) 50%,var(--bg-3) 100%);--card:linear-gradient(180deg,#141414,#0b0b0b);--card2:#1c1c1c;--field:#090909;--field2:#101010;--sheet-top:#171717;--dock:rgba(12,12,12,.96);--msg-a:#242424;--msg-b:#161616;--line:rgba(255,255,255,.2);--line2:rgba(255,255,255,.3);--text:#ffffff;--mute:#d4d4d4;--g:#ffe600;--g2:#b8a600;--warn:#ff9f1a;--bad:#ff5a5a;--g-rgb:255,230,0;--g2-rgb:184,166,0;--warn-rgb:255,159,26;--bad-rgb:255,90,90;--on-accent:#080800;--on-warn:#1a0d00;--switch-off:#3a3a3a;--switch-knob:#ffffff;--placeholder:#b8b8b8;--check-line:#8a8a8a;--wire-body:#080808;--wire-stroke:#777777;--wire-glass:#666666;--wire-panel:#222222;--wire-panel-stroke:#999999;--wire-text:#ffffff;--wire-label:#ffe600;--scroll-a:#3a3a3a;--scroll-b:#262626;--scroll-hover:#b8a600;--logo-in:#333333;--logo-out:#000000;--logo-hi:#ffffff;--logo-dot:#ffe600;--bad-hi:#ffd0d0;--theme-color:#000000}
@@ -221,6 +219,74 @@ textarea.f{padding:14px 15px;resize:vertical;min-height:96px;line-height:1.55}se
 @media(max-width:380px){.veh{font-size:22px}.ring{width:64px;height:64px}.tile{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}#chat{scroll-behavior:auto}}
 .wirewrap{max-width:340px}.pwv{fill:var(--wire-label);font:500 9px var(--sans);text-anchor:middle;pointer-events:none;letter-spacing:.06em}
+/* Apple Human Interface Guidelines: system type, calm layered surfaces, legible controls and 44pt targets */
+:root{--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;--serif:var(--sans);--radius:18px}
+html{color-scheme:dark}
+body{font-size:16px;line-height:1.5;background-image:none}
+.app{max-width:820px}
+:focus-visible{outline:3px solid rgba(var(--g-rgb),.55);outline-offset:2px}
+.top{padding:12px 20px 8px}
+.top h1{font:700 27px/1.05 var(--sans);letter-spacing:-.035em}
+.pill{min-height:44px;padding:0 12px;border-radius:13px;background:rgba(255,255,255,.065);font-weight:500}
+.pill.on{background:rgba(var(--g-rgb),.2);color:var(--g);border-color:rgba(var(--g-rgb),.45)}
+.scroll{padding:12px 20px 28px}
+.card{background:var(--card2);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 1px 0 rgba(255,255,255,.045),0 14px 30px -26px #000}
+.card.hero{background:var(--card2)}
+.hero::after{display:none}
+h3{font:700 22px/1.2 var(--sans);letter-spacing:-.02em;margin-bottom:10px}
+.hint,.mut{font-size:14px;line-height:1.5}
+.lab{font-size:13px;font-weight:600;color:var(--mute);margin:14px 0 7px}
+.btn{min-height:48px;border-radius:14px;background:rgba(255,255,255,.07);border-color:var(--line);font-weight:600;letter-spacing:-.01em}
+.btn.pri{background:var(--g);color:var(--on-accent);border-color:transparent;box-shadow:none}
+.btn.sm{min-height:44px;border-radius:12px}
+.f{min-height:48px;border-radius:13px;background:rgba(255,255,255,.055);border:1px solid var(--line);font-size:16px}
+.f:focus{border-color:rgba(var(--g-rgb),.7);box-shadow:0 0 0 3px rgba(var(--g-rgb),.16)}
+textarea.f{line-height:1.5}
+.chipb{min-height:44px;border-radius:13px;background:rgba(255,255,255,.06);font-weight:500}
+.chipb.on{background:rgba(var(--g-rgb),.18);color:var(--g);border-color:rgba(var(--g-rgb),.45)}
+.seg{margin:4px 20px 14px;padding:3px;border-radius:13px;background:rgba(255,255,255,.065);gap:2px}
+.seg button{min-height:41px;border-radius:10px;font-weight:600}
+.seg button.on{background:var(--card2);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.veh{font:700 27px/1.12 var(--sans);letter-spacing:-.03em}
+.ring b,.res b,.tm b{font-family:var(--sans);letter-spacing:-.03em}
+.sn.now .dot{animation:none;box-shadow:0 0 0 3px rgba(var(--g-rgb),.16)}
+.ck{min-height:58px}
+.ck input{width:26px;height:26px;border-radius:9px}
+.tile{border-radius:20px;background:rgba(255,255,255,.045);box-shadow:none}
+.tile .i{width:40px;height:40px;border-radius:13px}
+.ctxb{min-height:44px;border-radius:13px;background:rgba(255,255,255,.055)}
+.msg.user{border-radius:19px 19px 5px 19px}
+.box{border-radius:20px;background:rgba(255,255,255,.06);padding:6px}
+.dock{margin:0 10px max(8px,env(safe-area-inset-bottom));padding:6px;border-radius:22px;background:rgba(20,25,22,.72);box-shadow:none}
+.dock button{min-height:56px;font-size:11px;font-weight:500;gap:3px}
+.ind{border-radius:17px;background:rgba(var(--g-rgb),.14)}
+.sh{max-width:720px;max-height:88dvh;background:var(--card2);border-color:var(--line);border-radius:28px 28px 0 0;padding:10px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px -30px #000}
+.opt,.kititem,.pdrow,.upd{border-radius:15px;background:rgba(255,255,255,.05)}
+.theme,.acct{border-radius:17px;background:rgba(255,255,255,.045)}
+.sw input{width:51px;height:31px;border-radius:99px}
+.sw input::after{top:1px;left:1px;width:27px;height:27px;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.sw input:checked::after{transform:translateX(20px);background:#fff}
+.onbin h2{font:700 36px/1.05 var(--sans);letter-spacing:-.035em}
+#toast{bottom:calc(92px + env(safe-area-inset-bottom));border-radius:14px;max-width:calc(100% - 32px);text-align:center;font-size:14px;box-shadow:0 12px 30px -14px #000}
+/* PDF brand sheet controls */
+.cgset{border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.045);margin-top:14px;overflow:hidden}
+.cgset>summary{list-style:none;min-height:52px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;font-size:15px;font-weight:600}
+.cgset>summary::-webkit-details-marker{display:none}
+.cgset>summary b{display:block;font-size:15px;font-weight:600}
+.cgset>summary small{display:block;color:var(--mute);font-size:13px;font-weight:400;margin-top:2px}
+.cgset>summary .grow{text-align:right;color:var(--mute);font-size:20px;transition:transform .28s var(--ease)}
+.cgset[open]>summary .grow{transform:rotate(90deg)}
+.cgset .cgbody{border-top:1px solid var(--line);padding:4px 14px 16px}
+.colorgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:8px}
+.colorgrid label{font-size:13px;font-weight:600;color:var(--mute)}
+.colorgrid input[type=color]{display:block;width:100%;height:44px;margin-top:6px;padding:2px;border:1px solid var(--line);border-radius:12px;background:var(--field)}
+.colorgrid input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.colorgrid input[type=color]::-webkit-color-swatch{border:0;border-radius:9px}
+.cgprev{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);margin-top:8px;overflow:hidden}
+.cgprev img{max-width:96px;max-height:34px;object-fit:contain;border-radius:6px}
+.cgprev .mkb{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+.cgprev b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cgprev small{display:block;font-size:11px;letter-spacing:.08em;opacity:.72}
 </style>
 </head>
 <body>
@@ -319,8 +385,9 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const GOOGLE_CLIENT_ID=(document.querySelector('meta[name="google-client-id"]')?.content||'').trim();
 const GOOGLE_SCOPE='openid email profile https://www.googleapis.com/auth/drive.appdata';
-const SITE_VERSION='1.5.0';
+const SITE_VERSION='1.6.0';
 const SITE_UPDATES=[
+  {v:'1.6.0',date:'Nov 28, 2026',title:'Your brand, your care guides',items:['Care guide PDFs now use your business name, colors and logo. Lustre branding is no longer printed on them.','Added color palettes, a custom logo upload, Helvetica/Times/Courier fonts and adjustable text size.','Long names, notes and schedules now flow onto extra pages instead of running off the page.','The whole app now follows Apple design guidelines with system type, calmer surfaces and clearer controls.']},
   {v:'1.5.0',date:'Nov 2, 2026',title:'Customer care guides',items:['Create a care guide PDF for any service: full exterior, paint correction, interior detail, interior deep clean, trim, headlights, maintenance wash and engine bay.','Each guide is filled in with your customer’s name, vehicle, date, products used and your business details.','Share it straight from your phone, preview it, or download it. PDFs are generated on the device, so they work offline.','Say “care guide” to open it by voice.']},
   {v:'1.4.2',date:'Nov 2, 2026',title:'High-visibility themes',items:['Four appearance themes: Midnight, Signal, Cobalt and Hi-Vis.','Each theme keeps strong contrast for text and controls.','Fixed white bands at the top and bottom of the app on mobile.']},
   {v:'1.4.1',date:'Nov 2, 2026',title:'Google sign-in fixes',items:['Sign-in now continues if Google profile details are unavailable.','Google Drive errors now show the exact reason instead of a generic session message.','Large photo backups upload with authenticated resumable uploads.']},
@@ -391,6 +458,8 @@ S.job.modes=[...new Set(S.job.modes.filter(k=>MODES[k]))];
 if(!S.job.modes.length)S.job.modes=[S.job.mode];
 S.job.mode=S.job.modes[0];
 if(!THEME_META[S.theme])S.theme='midnight';
+const PDF_BRAND=window.PDF_BRAND_DEFAULTS||{font:'helvetica',headingFont:'helvetica',fontSize:10,header:'#171b20',accent:'#2f6fed',positive:'#15803d',negative:'#c53030',warning:'#b26a00',ink:'#171b20',muted:'#5f6874',line:'#dce2e7',card:'#f4f6f8',tagline:'CARE GUIDE',footer:'General care guidance. If your detailer gave you product-specific instructions, follow those first.'};
+S.pdfBrand={...PDF_BRAND,...(S.pdfBrand||{})};
 const cloud={state:null,photos:null};
 const save=()=>{try{localStorage.setItem('lustre.s',JSON.stringify(S))}catch{}cloud.state?.()};
 applyTheme(S.theme,true);
@@ -749,9 +818,14 @@ function renderCare(){const j=S.job,done=j.step>=N(),names=jobModes().map(k=>MOD
 const careToday=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const careVeh=()=>{const j=S.job;return [j.vehicle,j.color&&!String(j.vehicle).toLowerCase().includes(String(j.color).toLowerCase())?'('+j.color+')':''].filter(Boolean).join(' ')};
 function careSheet(){
-  const j=S.job,sel=new Set(jobModes()),touched={};
+  const j=S.job,sel=new Set(jobModes()),touched={},brand={...S.pdfBrand};
   const first=()=>Object.keys(MODES).find(k=>sel.has(k))||'full';
-  openSheet(`<h3>Care guide PDF</h3><p class="mut">One guide per service, filled in with your customer’s details. Pick several services to put them in one PDF.</p>
+  const palettes=window.PDF_PALETTES||{slate:{n:'Slate',header:'#171b20',accent:'#2f6fed',positive:'#15803d',negative:'#c53030',warning:'#b26a00'}};
+  const fonts=window.PDF_FONTS||['helvetica','times','courier'];
+  const fontLabel={helvetica:'Helvetica',times:'Times',courier:'Courier'};
+  const lum=h=>{const m=/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(h||''));if(!m)return 0;const v=m[1].length===3?m[1].split('').map(c=>c+c).join(''):m[1];return (.2126*parseInt(v.slice(0,2),16)+.7152*parseInt(v.slice(2,4),16)+.0722*parseInt(v.slice(4,6),16))/255};
+  const activePalette=()=>Object.keys(palettes).find(k=>['header','accent','positive','negative','warning'].every(c=>String(palettes[k][c]).toLowerCase()===String(brand[c]||'').toLowerCase()))||'';
+  openSheet(`<h3>Care guide PDF</h3><p class="mut">One guide per service, filled in with your customer’s details. Pick several services to put them in one PDF. Branding and fonts are under “Branding &amp; fonts”.</p>
   <label class="lab">Services</label><div class="row" id="cg-svc">${Object.entries(MODES).map(([k,m])=>`<button class="chipb ${sel.has(k)?'on':''}" data-k="${k}">${esc(m.n)}</button>`).join('')}</div>
   <label class="lab" for="cg-name">Customer name</label><input class="f" id="cg-name" value="${esc(j.client)}" placeholder="Sam Rivera" autocomplete="off">
   <label class="lab" for="cg-veh">Vehicle</label><input class="f" id="cg-veh" value="${esc(careVeh())}" autocomplete="off">
@@ -761,14 +835,50 @@ function careSheet(){
   <label class="lab" for="cg-biz">Your business name</label><input class="f" id="cg-biz" value="${esc(S.biz.name)}" placeholder="Apex Mobile Detailing" autocomplete="off">
   <label class="lab" for="cg-ph">Your phone</label><input class="f" id="cg-ph" type="tel" value="${esc(S.biz.phone)}" placeholder="(555) 014-2290" autocomplete="off">
   <label class="lab" for="cg-note">Note to customer (optional)</label><textarea class="f" id="cg-note" placeholder="Anything specific about their car"></textarea>
+  <details class="cgset" id="cg-brand"><summary><span><b>Branding &amp; fonts</b><small>Colors, logo, type and footer</small></span><span class="grow">›</span></summary><div class="cgbody">
+    <div class="cgprev" id="cg-prev"></div>
+    <label class="lab">Color palette</label><div class="row" id="cg-pal">${Object.entries(palettes).map(([k,p])=>`<button class="chipb" data-pal="${k}">${esc(p.n)}</button>`).join('')}</div>
+    <div class="colorgrid">
+      <label>Header<input type="color" id="cg-hdr" value="${esc(brand.header)}"></label>
+      <label>Accent<input type="color" id="cg-acc" value="${esc(brand.accent)}"></label>
+      <label>“Do” color<input type="color" id="cg-pos" value="${esc(brand.positive)}"></label>
+      <label>“Don’t” color<input type="color" id="cg-neg" value="${esc(brand.negative)}"></label>
+      <label>Notice color<input type="color" id="cg-warn" value="${esc(brand.warning)}"></label>
+    </div>
+    <label class="lab">Your logo (optional)</label><div class="row"><button class="btn sm" id="cg-logo-pick">Choose image</button><button class="btn sm" id="cg-logo-clear">Remove</button></div><input type="file" id="cg-logo-file" accept="image/*" hidden>
+    <label class="lab" for="cg-font">Text font</label><select class="f" id="cg-font">${fonts.map(f=>`<option value="${f}" ${brand.font===f?'selected':''}>${esc(fontLabel[f]||f)}</option>`).join('')}</select>
+    <label class="lab" for="cg-hfont">Heading font</label><select class="f" id="cg-hfont">${fonts.map(f=>`<option value="${f}" ${brand.headingFont===f?'selected':''}>${esc(fontLabel[f]||f)}</option>`).join('')}</select>
+    <label class="lab" for="cg-size">Text size</label><select class="f" id="cg-size">${[[9,'Compact'],[10,'Regular'],[11,'Comfortable'],[12,'Large']].map(([v,l])=>`<option value="${v}" ${+brand.fontSize===v?'selected':''}>${l}</option>`).join('')}</select>
+    <label class="lab" for="cg-tag">Header label</label><input class="f" id="cg-tag" value="${esc(brand.tagline||'')}" placeholder="CARE GUIDE" autocomplete="off">
+    <label class="lab" for="cg-foot">Footer note</label><input class="f" id="cg-foot" value="${esc(brand.footer||'')}" placeholder="General care guidance…" autocomplete="off">
+    <p class="hint">Your logo and colors are printed on the PDF. Nothing from Lustre appears on it.</p>
+  </div></details>
   <button class="btn pri wide" id="cg-share" style="margin-top:16px">Share PDF</button><div class="row" style="margin-top:8px"><button class="btn" id="cg-view" style="flex:1">Preview</button><button class="btn" id="cg-dl" style="flex:1">Download</button></div>
-  <p class="hint">Times are typical defaults. Change them to match the products you used. Your business details are saved for next time.</p>`);
+  <p class="hint">Times are typical defaults. Change them to match the products you used. Your business and PDF branding are saved for next time.</p>`);
   ['cg-dry','cg-wash'].forEach(id=>$('#'+id).addEventListener('input',()=>touched[id]=1));
   $$('#cg-svc [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);b.classList.toggle('on',sel.has(k));const d=careDefaults(first());if(!touched['cg-dry'])$('#cg-dry').value=d.dry;if(!touched['cg-wash'])$('#cg-wash').value=d.wash});
+  const paintPreview=()=>{
+    const name=$('#cg-biz')?.value.trim()||'Your detailer',dark=lum(brand.header)<.5;
+    const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'YD';
+    $('#cg-prev').style.background=brand.header||'#171b20';$('#cg-prev').style.color=dark?'#fff':'#111';
+    $('#cg-prev').innerHTML=(brand.logo?`<img src="${brand.logo}" alt="Your logo">`:`<span class="mkb" style="background:${esc(brand.accent)};color:${lum(brand.accent)<.5?'#fff':'#111'}">${esc(initials)}</span>`)+`<span style="min-width:0"><b>${esc(name)}</b><small>${esc(brand.tagline||'CARE GUIDE')}</small></span>`;
+    $$('#cg-pal [data-pal]').forEach(b=>b.classList.toggle('on',b.dataset.pal===activePalette()));
+  };
+  const syncColors=()=>{['hdr','acc','pos','neg','warn'].forEach((id,k)=>{const el=$('#cg-'+id);if(el)el.value=brand[['header','accent','positive','negative','warning'][k]]||PDF_BRAND[['header','accent','positive','negative','warning'][k]]});paintPreview()};
+  $$('#cg-pal [data-pal]').forEach(b=>b.onclick=()=>{const p=palettes[b.dataset.pal];['header','accent','positive','negative','warning'].forEach(k=>brand[k]=p[k]);syncColors()});
+  ['hdr','acc','pos','neg','warn'].forEach((id,k)=>{const key=['header','accent','positive','negative','warning'][k];$('#cg-'+id).oninput=e=>{brand[key]=e.target.value;paintPreview()}});
+  $('#cg-font').onchange=e=>brand.font=e.target.value;$('#cg-hfont').onchange=e=>brand.headingFont=e.target.value;
+  $('#cg-size').onchange=e=>brand.fontSize=+e.target.value;
+  $('#cg-tag').oninput=e=>{brand.tagline=e.target.value;paintPreview()};$('#cg-foot').oninput=e=>brand.footer=e.target.value;
+  $('#cg-biz').oninput=paintPreview;
+  $('#cg-logo-pick').onclick=()=>$('#cg-logo-file').click();
+  $('#cg-logo-clear').onclick=()=>{brand.logo='';$('#cg-logo-file').value='';paintPreview();toast('Logo removed')};
+  $('#cg-logo-file').onchange=e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,480/img.width,180/img.height),w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale)),c=document.createElement('canvas');c.width=w;c.height=h;const cx=c.getContext('2d');cx.fillStyle=brand.header||PDF_BRAND.header;cx.fillRect(0,0,w,h);cx.drawImage(img,0,0,w,h);brand.logo=c.toDataURL('image/jpeg',.82);paintPreview();toast('Logo added')};img.src=reader.result};reader.readAsDataURL(file)};
+  syncColors();
   const build=()=>{
     const services=Object.keys(MODES).filter(k=>sel.has(k));if(!services.length){toast('Pick at least one service');return null}
-    const o={client:$('#cg-name').value.trim(),vehicle:$('#cg-veh').value.trim(),services,serviceNames:Object.fromEntries(Object.entries(MODES).map(([k,m])=>[k,m.n])),date:$('#cg-date').value,products:$('#cg-prod').value.trim(),dry:$('#cg-dry').value.trim(),wash:$('#cg-wash').value.trim(),biz:{name:$('#cg-biz').value.trim(),phone:$('#cg-ph').value.trim()},note:$('#cg-note').value};
-    S.biz=o.biz;if(!S.job.client&&o.client)S.job.client=o.client;save();
+    const o={client:$('#cg-name').value.trim(),vehicle:$('#cg-veh').value.trim(),services,serviceNames:Object.fromEntries(Object.entries(MODES).map(([k,m])=>[k,m.n])),date:$('#cg-date').value,products:$('#cg-prod').value.trim(),dry:$('#cg-dry').value.trim(),wash:$('#cg-wash').value.trim(),biz:{name:$('#cg-biz').value.trim(),phone:$('#cg-ph').value.trim()},note:$('#cg-note').value,brand:{...brand,fontSize:+brand.fontSize||10}};
+    S.biz=o.biz;S.pdfBrand=o.brand;if(!S.job.client&&o.client)S.job.client=o.client;save();
     const blob=new Blob([makeCarePdf(o)],{type:'application/pdf'}),clean=t=>String(t||'').replace(/[^\w .-]+/g,'').trim().replace(/\s+/g,' ');
     const name=('Care guide - '+(clean(o.client)||clean(o.vehicle)||'customer')+' - '+services.map(k=>clean(MODES[k].n)).join(' + ')).slice(0,110)+'.pdf';
     const hi=(o.client.split(' ')[0]||'there');

@@ -1,6 +1,8 @@
-/* Lustre care guides: per-service aftercare PDFs, generated entirely in the browser (no libraries, no network).
+/* Customer care guides: per-service aftercare PDFs, generated entirely in the browser (no libraries, no network).
    makeCarePdf({client, vehicle, services:['full',...], serviceNames:{full:'Full exterior detail'}, date:'2026-11-27',
-                products, dry, wash, biz:{name,phone}, note}) → Uint8Array (a valid PDF) */
+                 products, dry, wash, biz:{name,phone}, note,
+                 font:'helvetica'|'times'|'courier', headingFont, fontSize:10,
+                 brand:{logo,header,accent,positive,negative,warning,ink,muted,line,card,tagline,footer}}) → Uint8Array */
 
 (function (root) {
 'use strict';
@@ -73,13 +75,41 @@ const CARE = {
 };
 const careDefaults = mode => ({ dry: (CARE[mode] || CARE.full).defaults.dry, wash: (CARE[mode] || CARE.full).defaults.wash });
 
-/* ---------- Helvetica metrics (units per 1000) ---------- */
-const _W = {
-  r: [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584],
-  b: [278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584]
+/* ---------- fonts (base-14 PDF fonts, with metrics so wrapping matches the page) ---------- */
+const PDF_FONTS = {
+  helvetica: {
+    label: 'Helvetica (clean, modern)', pdf: 'Helvetica', bold: 'Helvetica-Bold',
+    r: [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584],
+    b: [278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584],
+    special: { 0x91: 222, 0x92: 222, 0x93: 333, 0x94: 333, 0x95: 350, 0x96: 556, 0x97: 1000, 0x85: 1000, 0xB0: 400, 0xD7: 584, 0xA9: 737 }
+  },
+  times: {
+    label: 'Times (classic serif)', pdf: 'Times-Roman', bold: 'Times-Bold',
+    r: [250, 333, 408, 500, 500, 833, 778, 180, 333, 333, 500, 564, 250, 333, 250, 278, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 278, 278, 564, 564, 564, 444, 921, 722, 667, 667, 722, 611, 556, 722, 722, 333, 389, 722, 611, 889, 722, 722, 556, 722, 667, 556, 611, 722, 722, 944, 722, 722, 611, 333, 278, 333, 469, 500, 333, 444, 500, 444, 500, 444, 333, 500, 500, 278, 278, 500, 278, 833, 500, 500, 500, 500, 333, 389, 278, 500, 500, 722, 500, 500, 444, 480, 200, 480, 541],
+    b: [250, 333, 555, 500, 500, 1000, 833, 278, 333, 333, 500, 570, 250, 333, 250, 278, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 333, 333, 570, 570, 570, 500, 930, 722, 667, 722, 722, 667, 611, 778, 778, 389, 500, 778, 667, 944, 722, 778, 611, 778, 722, 667, 600, 722, 667, 944, 667, 667, 611, 333, 278, 333, 570, 500, 333, 500, 500, 444, 500, 500, 278, 500, 500, 222, 222, 500, 222, 833, 500, 500, 500, 500, 500, 389, 278, 500, 500, 722, 500, 500, 444, 480, 200, 480, 541],
+    special: { 0x91: 333, 0x92: 333, 0x93: 444, 0x94: 444, 0x95: 350, 0x96: 500, 0x97: 1000, 0x85: 1000, 0xB0: 400, 0xD7: 564, 0xA9: 760 }
+  },
+  courier: {
+    label: 'Courier (monospaced)', pdf: 'Courier', bold: 'Courier-Bold',
+    r: Array(95).fill(600), b: Array(95).fill(600), special: null
+  }
 };
+const PDF_FONT_IDS = Object.keys(PDF_FONTS);
+const DEFAULT_BRAND = {
+  font: 'helvetica', headingFont: 'helvetica', fontSize: 10,
+  header: '#171b20', accent: '#2f6fed', positive: '#15803d', negative: '#c53030', warning: '#b26a00',
+  ink: '#171b20', muted: '#5f6874', line: '#dce2e7', card: '#f4f6f8',
+  tagline: 'CARE GUIDE',
+  footer: 'General care guidance. If your detailer gave you product-specific instructions, follow those first.'
+};
+const PDF_PALETTES = {
+  slate: { n: 'Slate', header: '#171b20', accent: '#2f6fed', positive: '#15803d', negative: '#c53030', warning: '#b26a00' },
+  graphite: { n: 'Graphite', header: '#111315', accent: '#4b5563', positive: '#3f6212', negative: '#9f1239', warning: '#92400e' },
+  ocean: { n: 'Ocean', header: '#0d2836', accent: '#0e7490', positive: '#047857', negative: '#b91c1c', warning: '#a16207' },
+  plum: { n: 'Plum', header: '#241426', accent: '#9333ea', positive: '#15803d', negative: '#be123c', warning: '#c2410c' }
+};
+
 const _W1252 = { 8364: 0x80, 8218: 0x82, 402: 0x83, 8222: 0x84, 8230: 0x85, 8224: 0x86, 8225: 0x87, 710: 0x88, 8240: 0x89, 352: 0x8A, 8249: 0x8B, 338: 0x8C, 381: 0x8E, 8216: 0x91, 8217: 0x92, 8220: 0x93, 8221: 0x94, 8226: 0x95, 8211: 0x96, 8212: 0x97, 732: 0x98, 8482: 0x99, 353: 0x9A, 8250: 0x9B, 339: 0x9C, 382: 0x9E, 376: 0x9F };
-const _SPECIAL = { 0x91: 222, 0x92: 222, 0x93: 333, 0x94: 333, 0x95: 350, 0x96: 556, 0x97: 1000, 0x85: 1000, 0xB0: 400, 0xD7: 584, 0xA9: 737 };
 function _enc(s) {            // → string of WinAnsi byte values (unsupported characters become "?")
   let o = '';
   for (const ch of String(s ?? '')) {
@@ -92,38 +122,99 @@ function _enc(s) {            // → string of WinAnsi byte values (unsupported 
   }
   return o;
 }
-function _w(s, size, bold) {
-  const t = bold ? _W.b : _W.r; let n = 0;
-  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); n += c >= 32 && c < 127 ? t[c - 32] : (_SPECIAL[c] ?? 556); }
+function _w(s, size, bold, fontId) {
+  const f = PDF_FONTS[fontId] || PDF_FONTS.helvetica, t = bold ? f.b : f.r; let n = 0;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); n += c >= 32 && c < 127 ? t[c - 32] : (f.special?.[c] ?? (fontId === 'courier' ? 600 : 500)); }
   return n * size / 1000;
 }
-function _wrap(str, size, bold, width) {
-  const words = _enc(str).split(/ +/).filter(Boolean), lines = []; let cur = '';
+function _wrap(str, size, bold, width, fontId) {
+  const fs = fontId || 'helvetica', words = _enc(str).split(/ +/).filter(Boolean), lines = []; let cur = '';
   for (let w of words) {
-    while (_w(w, size, bold) > width) {                     // very long word: hard-split
-      let k = w.length; while (k > 1 && _w(w.slice(0, k), size, bold) > width) k--;
+    while (_w(w, size, bold, fs) > width) {
+      let k = w.length; while (k > 1 && _w(w.slice(0, k), size, bold, fs) > width) k--;
       if (cur) { lines.push(cur); cur = ''; }
       lines.push(w.slice(0, k)); w = w.slice(k);
     }
     const t = cur ? cur + ' ' + w : w;
-    if (_w(t, size, bold) <= width) cur = t; else { lines.push(cur); cur = w; }
+    if (_w(t, size, bold, fs) <= width) cur = t; else { lines.push(cur); cur = w; }
   }
   if (cur) lines.push(cur);
   return lines.length ? lines : [''];
 }
 
+/* ---------- brand colors, fonts and logo ---------- */
+function _rgb(hex, fallback) {
+  const s = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  if (!s) return fallback.slice();
+  const h = s[1].length === 3 ? s[1].split('').map(c => c + c).join('') : s[1];
+  return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+}
+const _mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+function _on(c) { const l = .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; return l > .46 ? [.09, .11, .13] : [1, 1, 1]; }
+function _palette(brand) {
+  const b = { ...DEFAULT_BRAND, ...(brand || {}) }, f = k => _rgb(b[k], _rgb(DEFAULT_BRAND[k], [0, 0, 0]));
+  const header = f('header'), accent = f('accent'), positive = f('positive'), negative = f('negative'), warning = f('warning');
+  return {
+    header, headerText: _on(header), accent, accentText: _on(accent), accentSoft: _mix(accent, [1, 1, 1], .9),
+    ink: f('ink'), muted: f('muted'), line: f('line'), card: f('card'),
+    positive, positiveSoft: _mix(positive, [1, 1, 1], .92),
+    negative, negativeSoft: _mix(negative, [1, 1, 1], .93),
+    warning, warningSoft: _mix(warning, [1, 1, 1], .9),
+    tagline: String(b.tagline || DEFAULT_BRAND.tagline).slice(0, 40),
+    footer: String(b.footer ?? DEFAULT_BRAND.footer).slice(0, 260)
+  };
+}
+const _b64 = s => typeof atob === 'function' ? atob(s) : (typeof Buffer !== 'undefined' ? Buffer.from(s, 'base64').toString('binary') : '');
+function _jpeg(data) {
+  if (data.length < 4 || data.charCodeAt(0) !== 0xFF || data.charCodeAt(1) !== 0xD8) return null;
+  let i = 2;
+  while (i < data.length - 9) {
+    if (data.charCodeAt(i) !== 0xFF) { i++; continue; }
+    while (data.charCodeAt(i) === 0xFF) i++;
+    const m = data.charCodeAt(i++);
+    if (m === 0xD8 || m === 0x01 || (m >= 0xD0 && m <= 0xD7)) continue;
+    if (m === 0xD9) return null;
+    const len = (data.charCodeAt(i) << 8) | data.charCodeAt(i + 1);
+    if (len < 2) return null;
+    if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) {
+      const h = (data.charCodeAt(i + 3) << 8) | data.charCodeAt(i + 4), w = (data.charCodeAt(i + 5) << 8) | data.charCodeAt(i + 6);
+      return w > 0 && h > 0 ? { w, h, data } : null;
+    }
+    i += len;
+  }
+  return null;
+}
+function _logo(o, brand) {
+  const src = brand.logo || o.logo || o.biz?.logo;
+  if (typeof src !== 'string' || !src.trim()) return null;
+  let s = src.trim();
+  if (/^data:/i.test(s)) {
+    if (!/^data:image\/jpe?g;base64/i.test(s)) return null;
+    s = s.slice(s.indexOf(',') + 1);
+  }
+  s = s.replace(/\s+/g, '');
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(s)) return null;
+  return _jpeg(_b64(s));
+}
+
 /* ---------- tiny PDF builder ---------- */
 const PW = 612, PH = 792, M = 44, CW = PW - M * 2;
-const C = { ink: [.078, .09, .106], gray: [.36, .4, .43], line: [.85, .875, .86], card: [.953, .96, .957], grn: [.09, .64, .33], grnBg: [.918, .973, .945], red: [.84, .27, .23], redBg: [.99, .925, .918], amb: [.78, .48, .04], ambBg: [1, .957, .878], white: [1, 1, 1], dark: [.078, .09, .106], neon: [.239, 1, .522] };
 const _f = n => (Math.round(n * 100) / 100).toString();
 const _esc = s => s.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
 
 class Doc {
-  constructor(opt) { this.o = opt; this.pages = []; this.cur = null; this.y = 0; this.n = 0; }
+  constructor(opt) {
+    this.o = opt; this.C = opt.palette; this.font = opt.font; this.headFont = opt.headFont;
+    this.bodySize = opt.bodySize; this.pages = []; this.cur = null; this.y = 0; this.n = 0;
+    this.compact = false; this.label = ''; this.logo = null; this.logoId = 0;
+  }
   get s() { return this.cur; }
+  get top() { return this.compact ? 62 : 110; }
+  get bottom() { return PH - 62; }
   page(compact, label) {
-    this.cur = []; this.pages.push(this.cur); this.n++;
-    if (!compact) this.hero(); else this.bar(label);
+    if (label) this.label = label;
+    this.cur = []; this.pages.push(this.cur); this.n++; this.compact = !!compact;
+    if (!this.compact) this.hero(); else this.bar(this.label);
   }
   col(c, stroke) { this.cur.push(`${c.map(_f).join(' ')} ${stroke ? 'RG' : 'rg'}`); }
   rect(x, y, w, h, fill, r = 0, stroke) {
@@ -138,127 +229,239 @@ class Doc {
   circle(cx, cy, r, fill, stroke, lw = 1) {
     const k = r * .5523, X = cx, Y = PH - cy, p = this.cur;
     if (fill) this.col(fill); if (stroke) { this.col(stroke, true); p.push(`${_f(lw)} w`); }
-    p.push(`${_f(X + r)} ${_f(Y)} m ${_f(X + r)} ${_f(Y + k)} ${_f(X + k)} ${_f(Y + r)} ${_f(X)} ${_f(Y + r)} c ${_f(X - k)} ${_f(Y + r)} ${_f(X - r)} ${_f(Y + k)} ${_f(X - r)} ${_f(Y)} c ${_f(X - r)} ${_f(Y - k)} ${_f(X - k)} ${_f(Y - r)} ${_f(X)} ${_f(Y - r)} c ${_f(X + k)} ${_f(Y - r)} ${_f(X + r)} ${_f(Y - k)} ${_f(X + r)} ${_f(Y)} c h`);
+    p.push(`${_f(X + r)} ${_f(Y)} m ${_f(X + r)} ${_f(Y + k)} ${_f(X + k)} ${_f(Y + r)} ${_f(X)} ${_f(Y + r)} c ${_f(X - k)} ${_f(Y + r)} ${_f(X - r)} ${_f(Y + k)} ${_f(X - r)} ${_f(Y)} c ${_f(X - r)} ${_f(Y - k)} ${_f(X - r)} ${_f(Y - r)} ${_f(X)} ${_f(Y - r)} c ${_f(X + k)} ${_f(Y - r)} ${_f(X + r)} ${_f(Y - k)} ${_f(X + r)} ${_f(Y)} c h`);
     p.push(fill && stroke ? 'B' : fill ? 'f' : 'S');
   }
-  arc(cx, cy, r, a0, a1, c, w) {
-    this.col(c, true); const p = this.cur; p.push(`${_f(w)} w 1 J 1 j`);
-    const steps = Math.max(6, Math.round(Math.abs(a1 - a0) / 6));
-    for (let i = 0; i <= steps; i++) { const a = (a0 + (a1 - a0) * i / steps) * Math.PI / 180; p.push(`${_f(cx + r * Math.cos(a))} ${_f(PH - (cy + r * Math.sin(a)))} ${i ? 'l' : 'm'}`); }
-    p.push('S 0 J 0 j');
-  }
+  image(id, x, y, w, h) { this.cur.push(`q ${_f(w)} 0 0 ${_f(h)} ${_f(x)} ${_f(PH - y - h)} cm /Im1 Do Q`); }
   /* draws one line of text; y is the baseline measured from the top */
-  txt(s, x, y, size, bold, col, align, pre) {
-    if (!pre) s = _enc(s); const w = _w(s, size, bold);
+  txt(s, x, y, size, bold, col, align, pre, head) {
+    if (!pre) s = _enc(s); const fs = head ? this.headFont : this.font;
+    const w = _w(s, size, bold, fs);
     if (align === 'r') x -= w; else if (align === 'c') x -= w / 2;
-    this.col(col); this.cur.push(`BT /${bold ? 'F2' : 'F1'} ${_f(size)} Tf ${_f(x)} ${_f(PH - y)} Td (${_esc(s)}) Tj ET`);
+    this.col(col); this.cur.push(`BT /${head ? (bold ? 'F4' : 'F3') : (bold ? 'F2' : 'F1')} ${_f(size)} Tf ${_f(x)} ${_f(PH - y)} Td (${_esc(s)}) Tj ET`);
   }
-  para(str, x, y, width, size, bold, col, lead) {
-    const ls = _wrap(str, size, bold, width); ls.forEach((l, i) => this.txt(l, x, y + i * lead, size, bold, col, 'l', true)); return ls.length;
+  fitOne(s, x, y, width, size, bold, col, align, head, min = 6) {
+    const fs = head ? this.headFont : this.font; let t = _enc(s), sz = size;
+    while (_w(t, sz, bold, fs) > width && sz > min) sz -= .5;
+    if (_w(t, sz, bold, fs) > width) {
+      let k = t.length; while (k > 1 && _w(t.slice(0, k - 1) + '...', sz, bold, fs) > width) k--;
+      t = t.slice(0, k - 1) + '...';
+    }
+    this.txt(t, x, y, sz, bold, col, align, true, head);
   }
-  need(h) { if (this.y + h > PH - 62) this.page(true, this.label); }
+  write(s, x, y, width, size, bold, col, lead, head, align = 'l') {
+    const fs = head ? this.headFont : this.font, lines = _wrap(s, size, bold, width, fs);
+    lines.forEach((l, i) => this.txt(l, x, y + i * lead, size, bold, col, align, true, head));
+    return lines.length;
+  }
+  need(h) { if (this.y + h > this.bottom) this.page(true, this.label); }
 
-  mark(x, y, s) {        // Lustre mark, drawn as vectors
-    const cx = x + s / 2, cy = y + s / 2;
-    this.circle(cx, cy, s / 2, [.11, .13, .12], C.neon, 1);
-    this.arc(cx, cy, s * .34, 160, 270, C.neon, s * .09); this.arc(cx, cy, s * .22, 160, 270, [.7, 1, .82], s * .035);
-    this.circle(cx + s * .22, cy + s * .22, s * .045, [.8, 1, .88]);
-  }
   hero() {
-    const o = this.o; this.rect(0, 0, PW, 84, C.dark);
-    this.rect(0, 84, PW, 3, C.neon);
-    this.mark(M, 22, 40);
-    this.txt(o.biz.name || 'Your detailer', M + 54, 46, 19, true, C.white);
-    this.txt('CARE GUIDE', M + 54, 64, 9, true, C.neon);
-    this.txt(o.dateText, PW - M, 46, 10, false, [.82, .86, .84], 'r');
-    if (o.biz.phone) this.txt(o.biz.phone, PW - M, 62, 10, true, C.white, 'r');
+    const o = this.o, C = this.C;
+    this.rect(0, 0, PW, 84, C.header); this.rect(0, 84, PW, 3, C.accent);
+    let nameX = M;
+    if (this.logo) {
+      const h = 40, w = Math.min(110, h * this.logo.w / this.logo.h);
+      this.image(this.logoId, M, 22, w, h); nameX = M + w + 14;
+    } else {
+      const initials = String(o.biz.name || 'Your detailer').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase() || 'YD';
+      this.circle(M + 20, 42, 20, C.accent);
+      this.fitOne(initials, M + 20, 47, 32, 12, true, C.accentText, 'c', true, 9);
+      nameX = M + 50;
+    }
+    const rightW = 132, avail = Math.max(120, PW - M - rightW - nameX - 12);
+    this.fitOne(o.biz.name || 'Your detailer', nameX, 46, avail, 19, true, C.headerText, 'l', true, 12);
+    this.fitOne(C.tagline, nameX, 64, avail, 9, true, C.headerText, 'l', false, 7);
+    this.fitOne(o.dateText, PW - M, 46, rightW, 10, false, C.headerText, 'r', false, 7);
+    if (o.biz.phone) this.fitOne(o.biz.phone, PW - M, 62, rightW, 10, true, C.headerText, 'r', false, 7);
     this.y = 110;
   }
   bar(label) {
-    this.rect(0, 0, PW, 34, C.dark); this.rect(0, 34, PW, 2, C.neon);
-    this.txt(this.o.biz.name || 'Your detailer', M, 22, 10.5, true, C.white);
-    this.txt(label || '', PW - M, 22, 10, false, [.82, .86, .84], 'r'); this.y = 62;
+    const C = this.C, rightW = 170;
+    this.rect(0, 0, PW, 34, C.header); this.rect(0, 34, PW, 2, C.accent);
+    this.fitOne(this.o.biz.name || 'Your detailer', M, 22, PW - M * 2 - rightW - 12, 10.5, true, C.headerText, 'l', true, 8);
+    this.fitOne(label || '', PW - M, 22, rightW, 10, false, C.headerText, 'r', false, 7);
+    this.y = 62;
   }
   footer(i, total) {
-    this.cur = this.pages[i]; const o = this.o;
+    this.cur = this.pages[i]; const C = this.C, o = this.o;
     this.line(M, PH - 44, PW - M, PH - 44, C.line);
-    this.txt([o.biz.name, o.biz.phone].filter(Boolean).join('  ·  ') || 'Care guide', M, PH - 30, 8.5, true, C.gray);
-    this.txt(`Page ${i + 1} of ${total}`, PW - M, PH - 30, 8.5, false, C.gray, 'r');
-    this.txt('General care guidance. If your detailer gave you product-specific instructions, follow those first. Prepared with Lustre.', PW / 2, PH - 17, 7, false, [.55, .59, .58], 'c');
+    this.fitOne([o.biz.name, o.biz.phone].filter(Boolean).join('  ·  ') || 'Care guide', M, PH - 30, CW * .65, 8.5, true, C.muted, 'l', false, 7);
+    this.fitOne(`Page ${i + 1} of ${total}`, PW - M, PH - 30, 90, 8.5, false, C.muted, 'r', false, 7);
+    this.fitOne(C.footer, PW / 2, PH - 16, CW, 7, false, _mix(C.muted, [1, 1, 1], .25), 'c', false, 5.5);
   }
 
-  /* ----- blocks ----- */
-  heading(t, col = C.ink) { this.need(34); this.txt(t, M, this.y + 12, 13, true, col); this.y += 24; }
-  box(title, items, bg, accent, titleCol, bullet) {
-    const pad = 12, w = CW, tw = w - pad * 2 - 14, size = 10, lead = 13.6;
-    const lines = items.map(t => _wrap(t, size, false, tw)), h = pad * 2 + 18 + lines.reduce((a, l) => a + l.length * lead + 5, 0) - 5;
+  /* ----- blocks: every block flows onto another page instead of running off the bottom ----- */
+  heading(t, col) {
+    const C = this.C, size = 13, lead = 17, lines = _wrap(t, size, true, CW, this.headFont), h = lines.length * lead;
     this.need(h + 12);
-    this.rect(M, this.y, w, h, bg, 8); this.rect(M, this.y + 6, 4, h - 12, accent, 2);
-    this.txt(title, M + pad + 4, this.y + pad + 11, 12, true, titleCol); let y = this.y + pad + 32;
-    lines.forEach(ls => { this.circle(M + pad + 7, y - 3.5, 2, accent); ls.forEach((l, i) => this.txt(l, M + pad + 17, y + i * lead, size, false, C.ink, 'l', true)); y += ls.length * lead + 5; });
-    this.y += h + 12;
+    lines.forEach((l, i) => this.txt(l, M, this.y + 12 + i * lead, size, true, col || C.ink, 'l', true, true));
+    this.y += h + 8;
+    return h + 8;
+  }
+  box(title, items, bg, accent, titleCol) {
+    const C = this.C, size = this.bodySize, lead = size * 1.36, pad = 12, w = CW;
+    const list = (items || []).map(t => _wrap(String(t ?? ''), size, false, w - pad * 2 - 31, this.font));
+    let idx = 0, li = 0, part = 0, guard = 0;
+    while (idx < list.length || (part === 0 && !list.length)) {
+      if (++guard > 500) break;
+      const tl = _wrap(part ? title + ' (continued)' : title, 12, true, w - pad * 2 - 18, this.headFont);
+      const headH = tl.length * 16 + 10;
+      if (this.y + pad * 2 + headH + lead + 8 > this.bottom) this.page(true, this.label);
+      const avail = this.bottom - this.y - pad * 2 - headH;
+      const rows = []; let contentH = 0;
+      outer: while (idx < list.length) {
+        const lines = list[idx];
+        if (li >= lines.length) { idx++; li = 0; if (contentH + 5 <= avail) { rows.push({ gap: 5 }); contentH += 5; } continue; }
+        if (contentH + lead > avail) break outer;
+        rows.push({ text: lines[li], start: li === 0 }); contentH += lead; li++;
+      }
+      const h = pad * 2 + headH + contentH;
+      this.rect(M, this.y, w, h, bg, 8); this.rect(M, this.y + 6, 4, h - 12, accent, 2);
+      tl.forEach((l, i) => this.txt(l, M + pad + 4, this.y + pad + 12 + i * 16, 12, true, titleCol, 'l', true, true));
+      let ty = this.y + pad + headH + 6;
+      rows.forEach(r => {
+        if (r.gap) { ty += r.gap; return; }
+        if (r.start) this.circle(M + pad + 7, ty - 3.5, 2, accent);
+        this.txt(r.text, M + pad + 17, ty, size, false, C.ink, 'l', true, false); ty += lead;
+      });
+      this.y += h + 12;
+      if (idx >= list.length) break;
+      part++;
+    }
   }
   columns(dos, donts) {
-    const gap = 14, cw = (CW - gap) / 2, tw = cw - 30, size = 10, lead = 13.6;
-    const ld = dos.map(t => _wrap(t, size, false, tw)), ln = donts.map(t => _wrap(t, size, false, tw));
-    const hh = a => a.reduce((s, l) => s + l.length * lead + 5, 0) + 6, h = 30 + Math.max(hh(ld), hh(ln));
-    this.need(h + 12); const y0 = this.y;
-    [[0, 'DO', C.grn, C.grnBg, ld], [1, 'DON\u2019T', C.red, C.redBg, ln]].forEach(([k, label, col, bg, ls]) => {
-      const x = M + k * (cw + gap);
-      this.rect(x, y0, cw, h, bg, 8); this.rect(x, y0, cw, 24, col, 8); this.rect(x, y0 + 12, cw, 12, col);
-      this.txt(label, x + 14, y0 + 16.5, 10.5, true, C.white);
-      let y = y0 + 44;
-      ls.forEach(l => { this.circle(x + 15, y - 3.5, 2, col); l.forEach((s, i) => this.txt(s, x + 25, y + i * lead, size, false, C.ink, 'l', true)); y += l.length * lead + 5; });
-    });
-    this.y += h + 12;
+    const C = this.C, size = this.bodySize, lead = size * 1.36, gap = 14, cw = (CW - gap) / 2, tw = cw - 30;
+    const rows = [];
+    for (let i = 0; i < Math.max(dos.length, donts.length); i++) {
+      const l = _wrap(dos[i] || '', size, false, tw, this.font), r = _wrap(donts[i] || '', size, false, tw, this.font);
+      rows.push({ l, r, h: Math.max(l.length, r.length) * lead + 5 });
+    }
+    let idx = 0, guard = 0;
+    while (idx < rows.length) {
+      if (++guard > 500) break;
+      const headH = 28;
+      if (this.y + headH + 16 + rows[idx].h + 6 > this.bottom) this.page(true, this.label);
+      const avail = this.bottom - this.y - headH - 16, take = []; let hh = 0;
+      while (idx < rows.length && hh + rows[idx].h <= avail) { hh += rows[idx].h; take.push(rows[idx]); idx++; }
+      if (!take.length) { this.page(true, this.label); continue; }
+      const h = headH + 16 + hh, y0 = this.y;
+      [[0, 'DO', C.positive, take.map(r => r.l)], [1, 'DON\u2019T', C.negative, take.map(r => r.r)]].forEach(([k, label, col, all]) => {
+        const x = M + k * (cw + gap), tc = _on(col);
+        this.rect(x, y0, cw, h, col === C.positive ? C.positiveSoft : C.negativeSoft, 8);
+        this.rect(x, y0, cw, 24, col, 8); this.rect(x, y0 + 12, cw, 12, col);
+        this.txt(label, x + 14, y0 + 16.5, 10.5, true, tc, 'l', true, true);
+        let ty = y0 + headH + 10;
+        all.forEach(lines => {
+          if (!lines.length) return;
+          this.circle(x + 15, ty - 3.5, 2, col);
+          lines.forEach(s => { this.txt(s, x + 25, ty, size, false, C.ink, 'l', true, false); ty += lead; });
+          ty += 5;
+        });
+      });
+      this.y += h + 12;
+    }
   }
   table(rows, title) {
-    const c1 = 112, size = 10, lead = 13.6, pad = 8, w2 = CW - c1 - pad * 3;
-    const total = 22 + rows.reduce((a, [x, y]) => a + Math.max(_wrap(x, size, true, c1 - pad).length, _wrap(y, size, false, w2).length) * lead + pad * 2, 0);
-    this.need(34 + total + 18); if (title) this.heading(title); this.rect(M, this.y, CW, 22, C.dark, 6); this.rect(M, this.y + 10, CW, 12, C.dark);
-    this.txt('WHEN', M + pad, this.y + 14.5, 8.5, true, C.white); this.txt('WHAT TO DO', M + c1 + pad * 2, this.y + 14.5, 8.5, true, C.white); this.y += 22;
-    rows.forEach(([a, b], i) => {
-      const l1 = _wrap(a, size, true, c1 - pad), l2 = _wrap(b, size, false, w2), h = Math.max(l1.length, l2.length) * lead + pad * 2;
-      this.need(h); if (i % 2 === 0) this.rect(M, this.y, CW, h, C.card);
-      l1.forEach((s, k) => this.txt(s, M + pad, this.y + pad + 10 + k * lead, size, true, C.ink, 'l', true));
-      l2.forEach((s, k) => this.txt(s, M + c1 + pad * 2, this.y + pad + 10 + k * lead, size, false, C.ink, 'l', true));
-      this.y += h;
+    const C = this.C, size = this.bodySize, lead = size * 1.36, pad = 8, c1 = 112, w2 = CW - c1 - pad * 3;
+    const rs = rows.map(([a, b]) => {
+      const l = _wrap(a, size, true, c1 - pad, this.font), r = _wrap(b, size, false, w2, this.font);
+      return { l, r, h: Math.max(l.length, r.length) * lead + pad * 2 };
     });
-    this.line(M, this.y, M + CW, this.y, C.line); this.y += 18;
+    let idx = 0, first = true, guard = 0;
+    while (idx < rs.length) {
+      if (++guard > 500) break;
+      const headH = 22;
+      if (first && title) {
+        const th = _wrap(title, 13, true, CW, this.headFont).length * 17 + 20;
+        if (this.y + th + headH + 8 + rs[idx].h > this.bottom) this.page(true, this.label);
+        this.heading(title);
+      } else if (this.y + headH + 10 + rs[idx].h > this.bottom) this.page(true, this.label);
+      const avail = this.bottom - this.y - headH, take = []; let hh = 0;
+      while (idx < rs.length && hh + rs[idx].h <= avail) { hh += rs[idx].h; take.push(rs[idx]); idx++; }
+      if (!take.length) { this.page(true, this.label); continue; }
+      this.rect(M, this.y, CW, headH, C.header, 6); this.rect(M, this.y + 10, CW, 12, C.header);
+      this.txt('WHEN', M + pad, this.y + 14.5, 8.5, true, C.headerText, 'l', true, true);
+      this.txt('WHAT TO DO', M + c1 + pad * 2, this.y + 14.5, 8.5, true, C.headerText, 'l', true, true);
+      this.y += headH;
+      take.forEach((r, i) => {
+        if (i % 2 === 0) this.rect(M, this.y, CW, r.h, C.card);
+        r.l.forEach((s, k) => this.txt(s, M + pad, this.y + pad + 10 + k * lead, size, true, C.ink, 'l', true, true));
+        r.r.forEach((s, k) => this.txt(s, M + c1 + pad * 2, this.y + pad + 10 + k * lead, size, false, C.ink, 'l', true, false));
+        this.y += r.h;
+      });
+      this.line(M, this.y, M + CW, this.y, C.line); this.y += 18;
+      first = false;
+    }
   }
   customerCard() {
-    const o = this.o, items = [['PREPARED FOR', o.client || '—'], ['VEHICLE', o.vehicle || '—'], ['SERVICE', o.serviceText], ['DATE', o.dateText]];
+    const o = this.o, C = this.C;
+    const items = [['PREPARED FOR', o.client || '—'], ['VEHICLE', o.vehicle || '—'], ['SERVICE', o.serviceText], ['DATE', o.dateText]];
     if (o.products) items.push(['PRODUCTS USED', o.products]);
     if (o.biz.name) items.push(['DETAILER', [o.biz.name, o.biz.phone].filter(Boolean).join('  ·  ')]);
-    const cw = (CW - 52) / 2, rows = []; for (let i = 0; i < items.length; i += 2) rows.push(items.slice(i, i + 2));
-    const hs = rows.map(r => Math.max(...r.map(([, v]) => _wrap(v, 11, true, cw).length)) * 14 + 26), h = hs.reduce((a, b) => a + b, 0) + 14;
-    this.need(h + 10); this.rect(M, this.y, CW, h, C.card, 8, C.line); let y = this.y + 10;
-    rows.forEach((r, ri) => { r.forEach(([k, v], ci) => { const x = M + 18 + ci * (cw + 16); this.txt(k, x, y + 12, 7.5, true, C.gray); _wrap(v, 11, true, cw).forEach((l, i) => this.txt(l, x, y + 26 + i * 14, 11, true, C.ink, 'l', true)); }); y += hs[ri]; });
-    this.y += h + 18;
+    const cw = (CW - 52) / 2, size = 11, lead = 14, limit = Math.max(1, Math.floor((this.bottom - this.top - 64) / lead)), pairs = [];
+    for (let i = 0; i < items.length; i += 2) {
+      const cells = items.slice(i, i + 2).map(([k, v]) => ({ key: k, lines: _wrap(v, size, true, cw, this.headFont) }));
+      const max = Math.max(...cells.map(c => c.lines.length));
+      for (let s = 0; s < max; s += limit) pairs.push({
+        cells: cells.map(c => ({ key: c.key + (s ? ' (cont.)' : ''), lines: c.lines.slice(s, s + limit) })),
+        h: Math.max(...cells.map(c => Math.min(limit, c.lines.length - s))) * lead + 26
+      });
+    }
+    let idx = 0, guard = 0;
+    while (idx < pairs.length) {
+      if (++guard > 500) break;
+      if (this.y + 34 + pairs[idx].h > this.bottom) this.page(true, this.label);
+      const avail = this.bottom - this.y - 14, take = []; let hh = 0;
+      while (idx < pairs.length && hh + 16 + pairs[idx].h <= avail) { hh += 16 + pairs[idx].h; take.push(pairs[idx]); idx++; }
+      if (!take.length) { this.page(true, this.label); continue; }
+      const h = hh + 14, y0 = this.y;
+      this.rect(M, y0, CW, h, C.card, 8, C.line);
+      let y = y0 + 10;
+      take.forEach(p => {
+        p.cells.forEach((cell, ci) => {
+          const x = M + 18 + ci * (cw + 16);
+          this.txt(cell.key, x, y + 12, 7.5, true, C.muted, 'l', true, true);
+          cell.lines.forEach((l, i) => this.txt(l, x, y + 26 + i * lead, size, true, C.ink, 'l', true, true));
+        });
+        y += p.h;
+      });
+      this.y += h + 18;
+    }
   }
 }
 
 function makeCarePdf(o) {
+  o = o || {};
   const services = (o.services && o.services.length ? o.services : ['full']).filter(k => CARE[k]);
   const names = services.map(k => (o.serviceNames && o.serviceNames[k]) || k);
   const d = o.date ? new Date(o.date + 'T12:00:00') : new Date();
   const dateText = isNaN(d) ? '' : d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   const sub = (s, mode) => String(s).replace(/\{dry\}/g, (o.dry || (CARE[mode].defaults.dry) || 'the time I told you')).replace(/\{wash\}/g, (o.wash || CARE[mode].defaults.wash || 'the time I told you'));
-  const O = { ...o, biz: o.biz || {}, dateText, serviceText: names.join(' + ') };
-  const doc = new Doc(O); doc.label = names.join(' + ');
+  const brandOpt = { ...(o.brand || o.branding || {}), ...(o.biz?.brand || {}) };
+  const font = PDF_FONTS[o.font || o.fontFamily || o.bodyFont] ? (o.font || o.fontFamily || o.bodyFont) : 'helvetica';
+  const headingFont = PDF_FONTS[o.headingFont] ? o.headingFont : font;
+  const bodySize = Math.min(13, Math.max(8, Number(o.fontSize || o.textSize) || 10));
+  const O = { ...o, biz: { ...(o.biz || {}) }, dateText, serviceText: names.join(' + '), palette: _palette(brandOpt), font, headFont: headingFont, bodySize };
+  const doc = new Doc(O);
+  doc.label = names.join(' + ');
+  doc.logo = _logo(o, brandOpt);
   doc.page(false);
-  doc.txt('Care guide for your ' + (o.vehicle || 'vehicle'), M, doc.y + 18, 21, true, C.ink); doc.y += 28;
-  doc.txt(names.join('  +  '), M, doc.y + 8, 12, true, C.grn); doc.y += 22;
+  const title = 'Care guide for your ' + (o.vehicle || 'vehicle');
+  doc.y += doc.write(title, M, doc.y + 18, CW, 21, true, O.palette.ink, 26, true) * 26 + 4;
+  doc.need(40);
+  doc.y += doc.write(names.join('  +  '), M, doc.y + 8, CW, 12, true, O.palette.accent, 16, false) * 16 + 8;
+  doc.need(60);
   doc.customerCard();
-  if (o.note && o.note.trim()) doc.box('A note from ' + (O.biz.name || 'your detailer'), [o.note.trim()], C.ambBg, C.amb, C.amb);
+  if (o.note && o.note.trim()) doc.box('A note from ' + (O.biz.name || 'your detailer'), [o.note.trim()], O.palette.warningSoft, O.palette.warning, O.palette.warning);
   services.forEach((mode, si) => {
     const c = CARE[mode];
     if (si > 0) { doc.label = names[si]; doc.page(true, names[si]); }
-    if (services.length > 1) { doc.heading(names[si], C.grn); }
-    doc.box(sub(c.first[0], mode), c.first[1].map(t => sub(t, mode)), C.grnBg, C.grn, C.ink);
+    if (services.length > 1) doc.heading(names[si], O.palette.accent);
+    doc.box(sub(c.first[0], mode), c.first[1].map(t => sub(t, mode)), O.palette.accentSoft, O.palette.accent, O.palette.ink);
     doc.columns(c.dos, c.donts);
     doc.table(c.schedule, 'Keeping it looking its best');
-    doc.box('Call or text me if…', c.call, C.ambBg, C.amb, C.ink);
+    doc.box('Call or text me if…', c.call, O.palette.warningSoft, O.palette.warning, O.palette.ink);
   });
   doc.pages.forEach((_, i) => doc.footer(i, doc.pages.length));
 
@@ -267,24 +470,29 @@ function makeCarePdf(o) {
   const put = s => { out.push(s); len += s.length; };
   const obj = (n, body) => { off[n] = len; put(`${n} 0 obj\n${body}\nendobj\n`); };
   put('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
-  const N = doc.pages.length, pageIds = doc.pages.map((_, i) => 6 + i * 2);
+  const N = doc.pages.length, pageIds = doc.pages.map((_, i) => 8 + i * 2), imgId = 8 + N * 2;
   obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
   obj(2, `<< /Type /Pages /Kids [${pageIds.map(i => i + ' 0 R').join(' ')}] /Count ${N} >>`);
-  obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
-  obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
-  obj(5, `<< /Title (${_esc(_enc('Care guide - ' + (o.vehicle || 'vehicle') + ' - ' + names.join(' + ')))}) /Creator (Lustre) /Producer (Lustre) >>`);
+  const fontObj = (n, f, bold) => obj(n, `<< /Type /Font /Subtype /Type1 /BaseFont /${bold ? f.bold : f.pdf} /Encoding /WinAnsiEncoding >>`);
+  fontObj(3, PDF_FONTS[font]); fontObj(4, PDF_FONTS[font], true);
+  fontObj(5, PDF_FONTS[headingFont]); fontObj(6, PDF_FONTS[headingFont], true);
+  const maker = String(O.biz.name || 'Care guide');
+  obj(7, `<< /Title (${_esc(_enc('Care guide - ' + (o.vehicle || 'vehicle') + ' - ' + names.join(' + ')))}) /Creator (${_esc(_enc(maker))}) /Producer (${_esc(_enc(maker))}) >>`);
   doc.pages.forEach((p, i) => {
     const stream = p.join('\n');
-    obj(pageIds[i], `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${pageIds[i] + 1} 0 R >>`);
+    const xobj = i === 0 && doc.logo ? ` /XObject << /Im1 ${imgId} 0 R >>` : '';
+    obj(pageIds[i], `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >>${xobj} >> /Contents ${pageIds[i] + 1} 0 R >>`);
     obj(pageIds[i] + 1, `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
   });
-  const total = 6 + N * 2, xref = len;
+  if (doc.logo) obj(imgId, `<< /Type /XObject /Subtype /Image /Width ${doc.logo.w} /Height ${doc.logo.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${doc.logo.data.length} >>\nstream\n${doc.logo.data}\nendstream`);
+  const total = 8 + N * 2 + (doc.logo ? 1 : 0), xref = len;
   put(`xref\n0 ${total}\n0000000000 65535 f \n`);
-  for (let i = 1; i < total; i++) put(String(off[i]).padStart(10, '0') + ' 00000 n \n');
-  put(`trailer\n<< /Size ${total} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  for (let i = 1; i < total; i++) put(String(off[i] || 0).padStart(10, '0') + ' 00000 n \n');
+  put(`trailer\n<< /Size ${total} /Root 1 0 R /Info 7 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
   const s = out.join(''), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 255;
   return b;
 }
 root.makeCarePdf = makeCarePdf; root.CARE = CARE; root.careDefaults = careDefaults;
-if (typeof module !== 'undefined') module.exports = { makeCarePdf, CARE, careDefaults };
+root.PDF_FONTS = PDF_FONT_IDS; root.PDF_PALETTES = PDF_PALETTES; root.PDF_BRAND_DEFAULTS = DEFAULT_BRAND;
+if (typeof module !== 'undefined') module.exports = { makeCarePdf, CARE, careDefaults, PDF_FONTS: PDF_FONT_IDS, PDF_PALETTES, PDF_BRAND_DEFAULTS: DEFAULT_BRAND };
 })(typeof window !== 'undefined' ? window : globalThis);
