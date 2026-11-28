@@ -1,0 +1,127 @@
+--- a/index.html	2026-11-28 07:46:46.050538291 +0000
++++ b/index.html	2026-11-28 07:47:47.524440717 +0000
+@@ -233,6 +233,7 @@
+   <div class="card hero" id="hero"></div>
+   <div class="stp" id="stepper"></div>
+   <div class="card" id="now"></div>
++  <div class="card" id="care"></div>
+   <div class="card" id="wxs"></div>
+   <div class="tiles" id="tiles"></div>
+ </div></section>
+@@ -297,7 +298,7 @@
+     <div class="row" style="margin-top:12px"><button class="btn pri" data-cam="before" style="flex:1"></button><button class="btn pri" data-cam="after" style="flex:1"></button></div>
+     <input type="file" id="cam" accept="image/*" capture="environment" hidden><div class="grid" id="pg"></div></div></div>
+   <div class="sub" id="s-notes"><div class="card"><h3>Job notes</h3><textarea class="f" id="notes" style="min-height:200px" placeholder="Customer requests, defects, products used…"></textarea></div></div>
+-  <div class="sub" id="s-texts"><div class="card"><h3>Client texts</h3><div class="row"><div class="f" style="padding:0;border:0;background:none"><label class="lab" style="margin-top:0" for="tcn">Client first name</label><input class="f" id="tcn"></div><div class="f" style="padding:0;border:0;background:none"><label class="lab" style="margin-top:0" for="teta">ETA or finish time</label><input class="f" id="teta" placeholder="3 PM"></div></div><div id="tpl"></div></div></div>
++  <div class="sub" id="s-texts"><div class="card"><h3>Client texts</h3><div class="row"><div class="f" style="padding:0;border:0;background:none"><label class="lab" style="margin-top:0" for="tcn">Client first name</label><input class="f" id="tcn"></div><div class="f" style="padding:0;border:0;background:none"><label class="lab" style="margin-top:0" for="teta">ETA or finish time</label><input class="f" id="teta" placeholder="3 PM"></div></div><button class="btn pri wide" id="tcare" style="margin-top:14px">Create care guide PDF</button><div id="tpl"></div></div></div>
+   </div>
+ </section>
+ 
+@@ -312,13 +313,15 @@
+ <input type="file" id="onbfile" accept="image/*" multiple hidden><input type="file" id="onbcam" accept="image/*" capture="environment" hidden>
+ <div id="sheet"><div class="sh" id="shc"></div></div><div id="toast" role="status"></div>
+ 
++<script src="/care-pdf.js"></script>
+ <script>
+ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const GOOGLE_CLIENT_ID=(document.querySelector('meta[name="google-client-id"]')?.content||'').trim();
+ const GOOGLE_SCOPE='openid email profile https://www.googleapis.com/auth/drive.appdata';
+-const SITE_VERSION='1.4.2';
++const SITE_VERSION='1.5.0';
+ const SITE_UPDATES=[
++  {v:'1.5.0',date:'Nov 2, 2026',title:'Customer care guides',items:['Create a care guide PDF for any service: full exterior, paint correction, interior detail, interior deep clean, trim, headlights, maintenance wash and engine bay.','Each guide is filled in with your customer’s name, vehicle, date, products used and your business details.','Share it straight from your phone, preview it, or download it. PDFs are generated on the device, so they work offline.','Say “care guide” to open it by voice.']},
+   {v:'1.4.2',date:'Nov 2, 2026',title:'High-visibility themes',items:['Four appearance themes: Midnight, Signal, Cobalt and Hi-Vis.','Each theme keeps strong contrast for text and controls.','Fixed white bands at the top and bottom of the app on mobile.']},
+   {v:'1.4.1',date:'Nov 2, 2026',title:'Google sign-in fixes',items:['Sign-in now continues if Google profile details are unavailable.','Google Drive errors now show the exact reason instead of a generic session message.','Large photo backups upload with authenticated resumable uploads.']},
+   {v:'1.4.0',date:'Nov 2, 2026',title:'Your job, remembered',items:['Optional Google sign-in saves job data, kit, paint readings and photos to your Google Drive app data folder.','Restore the same job on another device after signing in.','Automatic backup after changes while signed in.','New privacy policy and terms of service, linked in Settings.']},
+@@ -376,7 +379,7 @@
+ const THEME_META={midnight:'#080a09',signal:'#0b0806',cobalt:'#05080f',contrast:'#000000'};
+ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ const freshJob=()=>({id:uid(),vehicle:'',year:'',make:'',model:'',color:'',plate:'',vin:'',pkg:'',client:'',mode:'full',modes:['full'],step:0,notes:'',condition:'',issues:[],checks:{}});
+-let S={job:{id:uid(),vehicle:'2024 Porsche 911',year:'',make:'',model:'',color:'',plate:'',vin:'',pkg:'Full detail',client:'',mode:'full',modes:['full'],step:0,notes:'',condition:'',issues:[],checks:{}},depth:{},presets:[],timers:[],audio:false,alerts:false,bigTimers:false,wake:false,wakeEngine:'browser',theme:'midnight',engine:'gemini',gv:'Kore',dv:'',rate:1,ratio:10,eta:'',wx:null,kit:{chem:[],tools:[],equip:[]}};
++let S={job:{id:uid(),vehicle:'2024 Porsche 911',year:'',make:'',model:'',color:'',plate:'',vin:'',pkg:'Full detail',client:'',mode:'full',modes:['full'],step:0,notes:'',condition:'',issues:[],checks:{}},depth:{},presets:[],timers:[],audio:false,alerts:false,bigTimers:false,wake:false,wakeEngine:'browser',theme:'midnight',engine:'gemini',gv:'Kore',dv:'',rate:1,ratio:10,eta:'',wx:null,kit:{chem:[],tools:[],equip:[]},biz:{name:'',phone:''}};
+ let firstRun=false;
+ try{firstRun=!localStorage.getItem('lustre.s');const o=JSON.parse(localStorage.getItem('lustre.s')||'{}');S={...S,...o,job:{...S.job,...(o.job||{})},kit:{...S.kit,...(o.kit||{})}}}catch{firstRun=true}
+ if(!S.job.id)S.job.id=uid();
+@@ -576,7 +579,7 @@
+   const j=S.job,n=N();if(j.step>=n)return;
+   j.step=Math.min(n,j.step+1);save();renderAll();$('#hero').classList.remove('sweep');void $('#hero').offsetWidth;$('#hero').classList.add('sweep');if(navigator.vibrate)navigator.vibrate(30);
+   const msg=j.step<n?'Next step: '+M().s[j.step][0]:'Job complete';
+-  triggerSystemAlert(msg,j.step<n?M().s[j.step][1][0]:'All steps are done. Nice work.','step');speak(msg)
++  triggerSystemAlert(msg,j.step<n?M().s[j.step][1][0]:'All steps are done. Nice work.','step');speak(msg);if(j.step>=n)setTimeout(()=>toast('Job complete. Send the care guide from the Job tab.'),1800)
+ }
+ function renderNowCount(){const j=S.job,st=Math.min(j.step,N()-1),it=M().s[st][1],c=it.filter((_,i)=>j.checks[key(st,i)]).length;const e=$('#ncnt');if(e)e.textContent=c+'/'+it.length}
+ function pickMode(){const cur=[...jobModes()],oldPkg=(jobModes().map(k=>MODES[k].n).join(' + ')).trim();
+@@ -739,7 +742,44 @@
+ $('#wxp').onclick=()=>{go('job');$('#wxs').scrollIntoView({behavior:'smooth'});if(!S.wx)loadWx()};
+ const TILES=[['flask','Mix ratios',()=>go('tools','mix')],['timer','Timers',()=>go('tools','timers')],['gauge','Depth log',()=>go('tools','depth')],['camera','Snap photo',()=>go('log','photos')],['bulb','Upsell ideas',()=>upsell()],['msg','Text client',()=>go('log','texts')]];
+ $('#tiles').innerHTML=TILES.map(([i,l],k)=>`<button class="tile" data-k="${k}">${ic(i)}${l}</button>`).join('');$$('.tile').forEach(b=>b.onclick=TILES[b.dataset.k][2]);
+-function renderAll(){renderHero();renderStepper();renderNow();renderTpl();renderCtx();$('#tcn').value=S.job.client;$('#teta').value=S.eta;$('#notes').value=S.job.notes}
++/* ---------- customer care guide (PDF, generated in the browser) ---------- */
++function renderCare(){const j=S.job,done=j.step>=N(),names=jobModes().map(k=>MODES[k].n);
++  $('#care').innerHTML=`<div class="nh"><div><div class="mut">${done?'Job complete':'Aftercare'}</div><h3>Customer care guide</h3></div></div><p class="mut" style="margin:0 0 12px">A PDF with aftercare for ${esc(names.join(' + '))}, filled in for ${esc(j.client||'your customer')}.</p><button class="btn ${done?'pri':''} wide" id="carebtn">${ic('list')}Create care guide PDF</button>`;
++  $('#carebtn').onclick=careSheet}
++const careToday=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
++const careVeh=()=>{const j=S.job;return [j.vehicle,j.color&&!String(j.vehicle).toLowerCase().includes(String(j.color).toLowerCase())?'('+j.color+')':''].filter(Boolean).join(' ')};
++function careSheet(){
++  const j=S.job,sel=new Set(jobModes()),touched={};
++  const first=()=>Object.keys(MODES).find(k=>sel.has(k))||'full';
++  openSheet(`<h3>Care guide PDF</h3><p class="mut">One guide per service, filled in with your customer’s details. Pick several services to put them in one PDF.</p>
++  <label class="lab">Services</label><div class="row" id="cg-svc">${Object.entries(MODES).map(([k,m])=>`<button class="chipb ${sel.has(k)?'on':''}" data-k="${k}">${esc(m.n)}</button>`).join('')}</div>
++  <label class="lab" for="cg-name">Customer name</label><input class="f" id="cg-name" value="${esc(j.client)}" placeholder="Sam Rivera" autocomplete="off">
++  <label class="lab" for="cg-veh">Vehicle</label><input class="f" id="cg-veh" value="${esc(careVeh())}" autocomplete="off">
++  <label class="lab" for="cg-date">Service date</label><input class="f" id="cg-date" type="date" value="${careToday()}">
++  <label class="lab" for="cg-prod">Products used (optional)</label><input class="f" id="cg-prod" placeholder="Ceramic coating, UV headlight sealant" autocomplete="off">
++  <div class="row" style="align-items:flex-start"><div style="flex:1;min-width:150px"><label class="lab" for="cg-dry">Keep dry / cure time</label><input class="f" id="cg-dry" value="${esc(careDefaults(first()).dry)}" autocomplete="off"></div><div style="flex:1;min-width:150px"><label class="lab" for="cg-wash">First wash after</label><input class="f" id="cg-wash" value="${esc(careDefaults(first()).wash)}" autocomplete="off"></div></div>
++  <label class="lab" for="cg-biz">Your business name</label><input class="f" id="cg-biz" value="${esc(S.biz.name)}" placeholder="Apex Mobile Detailing" autocomplete="off">
++  <label class="lab" for="cg-ph">Your phone</label><input class="f" id="cg-ph" type="tel" value="${esc(S.biz.phone)}" placeholder="(555) 014-2290" autocomplete="off">
++  <label class="lab" for="cg-note">Note to customer (optional)</label><textarea class="f" id="cg-note" placeholder="Anything specific about their car"></textarea>
++  <button class="btn pri wide" id="cg-share" style="margin-top:16px">Share PDF</button><div class="row" style="margin-top:8px"><button class="btn" id="cg-view" style="flex:1">Preview</button><button class="btn" id="cg-dl" style="flex:1">Download</button></div>
++  <p class="hint">Times are typical defaults. Change them to match the products you used. Your business details are saved for next time.</p>`);
++  ['cg-dry','cg-wash'].forEach(id=>$('#'+id).addEventListener('input',()=>touched[id]=1));
++  $$('#cg-svc [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);b.classList.toggle('on',sel.has(k));const d=careDefaults(first());if(!touched['cg-dry'])$('#cg-dry').value=d.dry;if(!touched['cg-wash'])$('#cg-wash').value=d.wash});
++  const build=()=>{
++    const services=Object.keys(MODES).filter(k=>sel.has(k));if(!services.length){toast('Pick at least one service');return null}
++    const o={client:$('#cg-name').value.trim(),vehicle:$('#cg-veh').value.trim(),services,serviceNames:Object.fromEntries(Object.entries(MODES).map(([k,m])=>[k,m.n])),date:$('#cg-date').value,products:$('#cg-prod').value.trim(),dry:$('#cg-dry').value.trim(),wash:$('#cg-wash').value.trim(),biz:{name:$('#cg-biz').value.trim(),phone:$('#cg-ph').value.trim()},note:$('#cg-note').value};
++    S.biz=o.biz;if(!S.job.client&&o.client)S.job.client=o.client;save();
++    const blob=new Blob([makeCarePdf(o)],{type:'application/pdf'}),clean=t=>String(t||'').replace(/[^\w .-]+/g,'').trim().replace(/\s+/g,' ');
++    const name=('Care guide - '+(clean(o.client)||clean(o.vehicle)||'customer')+' - '+services.map(k=>clean(MODES[k].n)).join(' + ')).slice(0,110)+'.pdf';
++    const hi=(o.client.split(' ')[0]||'there');
++    return{blob,name,text:`Hi ${hi}, here is the care guide for your ${o.vehicle||'vehicle'}. It covers ${services.map(k=>MODES[k].n.toLowerCase()).join(' and ')}.${o.biz.name?' – '+o.biz.name:''}`}};
++  const download=(blob,name)=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
++  $('#cg-dl').onclick=()=>{const r=build();if(!r)return;download(r.blob,r.name);toast('PDF saved')};
++  $('#cg-view').onclick=()=>{const r=build();if(!r)return;const u=URL.createObjectURL(r.blob);if(!window.open(u,'_blank'))download(r.blob,r.name);setTimeout(()=>URL.revokeObjectURL(u),6e4)};
++  $('#cg-share').onclick=async()=>{const r=build();if(!r)return;const f=new File([r.blob],r.name,{type:'application/pdf'});
++    if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:r.name.replace(/\.pdf$/,''),text:r.text});renderAll();return}catch(e){if(e.name==='AbortError')return}}
++    download(r.blob,r.name);toast('Sharing files is not available here, so the PDF was saved instead.')}}
++function renderAll(){renderHero();renderStepper();renderNow();renderCare();renderTpl();renderCtx();$('#tcn').value=S.job.client;$('#teta').value=S.eta;$('#notes').value=S.job.notes}
+ const renderCtx=()=>{const j=S.job;$('#ctx').innerHTML=`<span><b>${esc(j.vehicle||'No vehicle')}</b> · ${esc(M().n)} · ${j.step<N()?M().s[j.step][0]:'Done'}</span>${ic('chev')}`};$('#ctx').onclick=()=>go('job');
+ 
+ /* ---------- calculator ---------- */
+@@ -904,6 +944,7 @@
+   const T=[['On my way',`Hi ${n}, I'm on my way to do the ${svc} on your ${v}. ETA ${e||'shortly'}.`],['Started',`Hi ${n}, I've arrived and started the ${svc} on your ${v}.`],['Stage update',`Hi ${n}, ${j.step>0?`just finished the ${prev} stage on your ${v}, moving to ${nxt} now.`:`starting the ${nxt} stage on your ${v} now.`}${e?` On schedule for ${e} completion!`:''}`],['Running behind',`Hi ${n}, quick update: your ${v} is running a little behind. New finish time is ${e||'a bit later'}. Thanks for your patience!`],['All finished',`All done, ${n}! Your ${v} is ready. I'll send care instructions so it stays looking this good.`]];
+   $('#tpl').innerHTML=T.map(([l,t],i)=>`<label class="lab" for="t${i}">${l}</label><textarea class="f" id="t${i}">${esc(t)}</textarea><div class="row" style="margin-top:8px"><button class="btn sm" data-c="${i}">Copy</button><a class="btn sm" data-s="${i}">Send as text</a></div>`).join('');
+   $$('#tpl [data-c]').forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText($('#t'+b.dataset.c).value);toast('Copied')});$$('#tpl [data-s]').forEach(a=>a.onclick=()=>{a.href='sms:?&body='+encodeURIComponent($('#t'+a.dataset.s).value)})}
++$('#tcare').onclick=careSheet;
+ $('#tcn').oninput=e=>{S.job.client=e.target.value;save();renderTpl();renderHero()};$('#teta').oninput=e=>{S.eta=e.target.value;save();renderTpl()};$('#notes').oninput=e=>{S.job.notes=e.target.value;save()};
+ 
+ /* ---------- chat (streaming) ---------- */
+@@ -1150,6 +1191,7 @@
+   const t=vnums(vnorm(raw)),j=S.job;
+   if(/^(?:stop|never ?mind|nevermind|quiet|shut up|cancel that)$/.test(t)||/^stop (?:listening|the command|that)$/.test(t)){stopSpeech();closeSheet();vrespond('Okay.');return true}
+   if(/^(?:help|what can you do|what else|anything else|what else can you do|voice commands?|commands)$/.test(t)||/^(?:show|open|list)\s+(?:the\s+)?(?:voice\s+)?(?:commands?|help)$/.test(t)){vrespond('I can edit the job, add or remove services, move through steps, check tasks, start and cancel timers, log paint depth, run the dilution calculator, open any tab, read weather, add kit items, and change alerts or audio.');return true}
++  if(/\b(care guide|care sheet|aftercare|after care|care instructions)\b/.test(t)){go('job');careSheet();vrespond('Opening the care guide.');return true}
+   if(/\b(whats new|what is new|update wall|release notes|changelog)\b/.test(t)){showUpdates();vrespond('Opening What is new. Lustre version '+SITE_VERSION+'.');return true}
+   if(/\bversion\b/.test(t)&&/\b(what|show|tell|current|site|app)\b/.test(t)){vrespond('Lustre version '+SITE_VERSION+'.');return true}
+   if(/\b(settings|preferences)\b/.test(t)){settings();return true}
+--- a/sw.js	2026-11-28 07:46:46.051265044 +0000
++++ b/sw.js	2026-11-28 07:46:46.072085697 +0000
+@@ -1,6 +1,6 @@
+ // Network-first for the app shell, cache fallback when offline. Chat API is never cached.
+-const C = 'lustre-v14';
+-const SHELL = ['/', '/index.html', '/privacy.html', '/terms.html', '/legal.css', '/favicon.svg', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png'];
++const C = 'lustre-v15';
++const SHELL = ['/', '/index.html', '/privacy.html', '/terms.html', '/legal.css', '/care-pdf.js', '/favicon.svg', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png'];
+ self.addEventListener('install', e => {
+   e.waitUntil(caches.open(C).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))));
+   self.skipWaiting();
