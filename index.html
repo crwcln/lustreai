@@ -291,7 +291,7 @@ textarea.f{line-height:1.5}
 .top{background:transparent;border-color:transparent;box-shadow:none}
 .dock{min-height:72px;margin-bottom:max(14px,env(safe-area-inset-bottom));background:rgba(20,25,22,.72);border-color:transparent;box-shadow:none}
 .dock::before{content:'';position:absolute;left:50%;top:-26px;width:88px;height:88px;transform:translateX(-50%);border:1px solid var(--line);border-radius:50%;background:var(--bg);box-shadow:inset 0 -6px 14px rgba(0,0,0,.28),0 4px 12px rgba(0,0,0,.24);z-index:0}
-.dock>.ind,.dock button{position:relative;z-index:1}
+.dock>.ind{position:absolute;z-index:1}.dock button{position:relative;z-index:1}
 .ind{top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/5)}
 #dock[data-active="ask"] .ind{opacity:0}
 #dock [data-t="ask"]{width:66px;height:66px;min-height:66px;padding:0;border:4px solid var(--bg);border-radius:50%;background:var(--g);color:var(--on-accent);justify-self:center;align-self:center;transform:translateY(-18px);display:grid;place-items:center;box-shadow:0 10px 26px -10px rgba(var(--g-rgb),.7),inset 0 1px 0 rgba(255,255,255,.55);z-index:2}
@@ -439,7 +439,7 @@ textarea.f{line-height:1.5}
 </section>
 
 <nav class="dock" id="dock" aria-label="Sections"><span class="ind"></span>
-  <button class="on" data-t="job"></button><button data-t="ask"></button><button data-t="tools"></button><button data-t="kit"></button><button data-t="log"></button></nav>
+  <button class="on" data-t="job"></button><button data-t="tools"></button><button data-t="ask"></button><button data-t="kit"></button><button data-t="log"></button></nav>
 </div>
 <div id="onboard" role="dialog" aria-modal="true" aria-label="New job setup"><div class="onbw">
   <div class="onbtop"><div class="lg" id="onblogo"></div><div class="onbprog"><i id="onbbar"></i></div><button class="pill" id="onbclose" aria-label="Close new job setup">×</button></div>
@@ -499,7 +499,7 @@ const LOGO='<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx=
 ['#splash .lg','#hlogo','#elogo','#onblogo'].forEach(s=>$(s).innerHTML=LOGO);
 $('#attach').innerHTML=ic('clip');$('#mic').innerHTML=ic('mic');$('#send').innerHTML=ic('up');$('#set').innerHTML=ic('sliders');$('#csay').innerHTML=ic('spk')+'Read aloud';
 $$('[data-cam]').forEach(b=>b.innerHTML=ic('camera')+(b.dataset.cam==='before'?'Before':'After'));
-$$('#dock button').forEach((b,i)=>{b.innerHTML=i===1?'<span class="lg asklogo" aria-hidden="true"></span>':ic(['list','msg','flask','wrench','book'][i])+['Job','Ask','Tools','Kit','Log'][i];if(i===1)b.setAttribute('aria-label','Ask')});$('#dock [data-t="ask"] .asklogo').innerHTML=LOGO;
+$$('#dock button').forEach((b,i)=>{b.innerHTML=i===2?'<span class="lg asklogo" aria-hidden="true"></span>':ic(['list','flask','msg','wrench','book'][i])+['Job','Tools','Ask','Kit','Log'][i];if(i===2)b.setAttribute('aria-label','Ask')});$('#dock [data-t="ask"] .asklogo').innerHTML=LOGO;
 
 /* ---------- data ---------- */
 const MODES={
@@ -695,7 +695,7 @@ function settings(){const vs=voices(),GV=['Kore','Charon','Puck','Aoede','Fenrir
 $('#set').onclick=settings;
 
 /* ---------- navigation ---------- */
-const TABS=['job','ask','tools','kit','log'];let cur='job';
+const TABS=['job','tools','ask','kit','log'];let cur='job';
 function go(t,sub){const from=TABS.indexOf(cur),to=TABS.indexOf(t);document.documentElement.style.setProperty('--pane-x',(to===from?0:to>from?14:-14)+'px');cur=t;$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));$$('#dock button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('#dock').style.setProperty('--ti',TABS.indexOf(t));$('#dock').dataset.active=t;
   if(sub){const p=$('#p-'+t);p.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.s===sub));p.querySelectorAll('.sub').forEach(s=>s.classList.toggle('on',s.id==='s-'+sub))}
   if(t==='ask')setTimeout(()=>chat.scrollTop=chat.scrollHeight,60)}
