@@ -287,6 +287,62 @@ textarea.f{line-height:1.5}
 .cgprev .mkb{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
 .cgprev b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cgprev small{display:block;font-size:11px;letter-spacing:.08em;opacity:.72}
+:root{--glass-tint:rgba(255,255,255,.075);--glass-edge:rgba(255,255,255,.2);--glass-blur:24px;--glass-sat:1.75;--glass-shadow:0 18px 46px -24px rgba(0,0,0,.78)}
+.glass,.top,.dock,.sh,.pill,.chipb,.seg,.sel-btn,.sel-menu,#toast{position:relative;isolation:isolate;--mx:50%;--my:0%}
+.glass::before,.top::before,.dock::before,.sh::before,.pill::before,.chipb::before,.seg::before,.sel-btn::before,.sel-menu::before,#toast::before{content:'';position:absolute;inset:0;z-index:-2;border:1px solid transparent;border-radius:inherit;background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.045) 38%,rgba(255,255,255,.012) 62%,rgba(255,255,255,.12)) padding-box,conic-gradient(from 140deg at 50% 0%,rgba(255,255,255,.46),rgba(255,255,255,.03) 24%,rgba(255,255,255,.34) 52%,rgba(255,255,255,.04) 76%,rgba(255,255,255,.5)) border-box,var(--glass-tint);backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(1.06) contrast(1.05);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(1.06) contrast(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.44),inset 0 -1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(0,0,0,.12),var(--glass-shadow);pointer-events:none}
+.glass::after,.top::after,.dock::after,.sh::after,.pill::after,.chipb::after,.seg::after,.sel-btn::after,.sel-menu::after,#toast::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(130px 90px at var(--mx) var(--my),rgba(255,255,255,.34),transparent 72%),linear-gradient(108deg,transparent 28%,rgba(255,255,255,.14) 46%,transparent 62%);backdrop-filter:saturate(2.1) brightness(1.08) contrast(1.12);-webkit-backdrop-filter:saturate(2.1) brightness(1.08) contrast(1.12);mix-blend-mode:screen;opacity:.78;pointer-events:none}
+.top>*,.dock>*,.sh>*,.pill>*,.chipb>*,.seg>*,.sel-btn>*,.sel-menu>*,#toast>*{position:relative;z-index:1}
+.top,.dock,.sh,.pill,.chipb,.seg,.sel-btn,.sel-menu,#toast{background:transparent;border-color:transparent;box-shadow:none}
+#sheet{background:rgba(3,6,4,.58);backdrop-filter:blur(20px) saturate(120%) brightness(.82);-webkit-backdrop-filter:blur(20px) saturate(120%) brightness(.82)}
+.seg button.on{background:rgba(255,255,255,.16);color:var(--g);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 12px rgba(0,0,0,.28)}
+.pill.on,.chipb.on{background:rgba(var(--g-rgb),.2)}
+.row>.sel{flex:1;min-width:110px}
+.sel{display:block;width:100%;position:relative;isolation:isolate}
+.sel[style]{width:auto}
+.sel-native{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:-1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+.sel-btn{width:100%;min-height:48px;padding:0 42px 0 15px;border:1px solid transparent;border-radius:13px;color:var(--text);font:inherit;font-size:16px;font-weight:500;text-align:left;display:flex;align-items:center;cursor:pointer;transition:transform .24s var(--spring),border-color .26s,box-shadow .26s}
+.sel-btn:hover{filter:brightness(1.06)}
+.sel-btn:focus-visible{outline:3px solid rgba(var(--g-rgb),.55);outline-offset:2px}
+.sel.has-value .sel-val{color:var(--g)}
+.sel-val{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sel-chev{position:absolute;right:15px;top:50%;width:9px;height:9px;margin-top:-6px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .3s var(--ease),border-color .3s}
+.sel.open .sel-chev{transform:rotate(225deg);border-color:var(--g)}
+.sel-menu{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:90;min-width:100%;max-height:min(320px,50dvh);overflow:auto;padding:6px;border-radius:16px;animation:selIn .28s var(--ease-out) both}
+.sel.up .sel-menu{top:auto;bottom:calc(100% + 8px)}
+.sel.open>.sel-menu{display:block}
+@keyframes selIn{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+.sel-opt{position:relative;width:100%;min-height:44px;padding:0 36px 0 12px;border:0;border-radius:11px;background:transparent;color:var(--text);font:inherit;font-size:15px;text-align:left;display:flex;align-items:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;transition:background .22s,color .22s}
+.sel-opt::after{content:'✓';position:absolute;right:12px;color:var(--g);font-weight:700;opacity:0}
+.sel-opt[aria-selected="true"]{background:rgba(var(--g-rgb),.16);color:var(--g)}
+.sel-opt[aria-selected="true"]::after{opacity:1}
+.sel-opt:hover,.sel-opt:focus-visible{background:rgba(var(--g-rgb),.12);outline:0;color:var(--g)}
+@keyframes appIn{from{opacity:0;transform:translateY(10px)}}
+@keyframes paneIn{from{opacity:0;transform:translateY(8px)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.994)}}
+@keyframes stepIn{from{opacity:0;transform:translateY(10px) scale(.9)}}
+@keyframes stepLinkIn{from{transform:scaleX(0)}}
+@keyframes nowPulse{0%{box-shadow:0 0 0 0 rgba(var(--g-rgb),.42)}70%,100%{box-shadow:0 0 0 12px rgba(var(--g-rgb),0)}}
+@keyframes tileIn{from{opacity:0;transform:translateY(12px) scale(.95)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px) scale(.96)}}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px) scale(.985)}}
+.app{animation:appIn .7s var(--ease-out) both}
+.pane.on{animation:paneIn .5s var(--ease-out) both}
+.pane.on .card{animation:cardIn .58s var(--ease-out) both;animation-delay:calc(var(--card-i,0)*55ms)}
+.pane.on .card:nth-child(1){--card-i:1}.pane.on .card:nth-child(2){--card-i:2}.pane.on .card:nth-child(3){--card-i:3}.pane.on .card:nth-child(4){--card-i:4}
+.stp .sn{animation:stepIn .5s var(--spring) both;animation-delay:calc(var(--i,0)*65ms)}
+.stp .sn::after{transform-origin:left;animation:stepLinkIn .55s var(--ease-out) both;animation-delay:calc(var(--i,0)*65ms + 90ms)}
+.stp .sn .dot{transition:transform .42s var(--spring),background .42s,color .42s,border-color .42s,box-shadow .42s}
+.stp .sn.done .dot{transform:scale(.94)}
+.stp .sn.now .dot{animation:stepIn .5s var(--spring) both,nowPulse 2.4s var(--ease) infinite 1.1s}
+.tiles .tile{animation:tileIn .55s var(--spring) both;animation-delay:calc(var(--i,0)*55ms)}
+.msg{animation:msgIn .4s var(--ease-out) both}
+#toast{animation:toastIn .4s var(--spring) both}
+.lg{transition:filter .5s var(--ease),transform .5s var(--spring)}
+.top .lg:hover{transform:rotate(-6deg) scale(1.04);filter:brightness(1.1)}
+.btn:active,.pill:active,.chipb:active,.sel-btn:active,.tile:active,.dot:active{transform:scale(.965)}
+@media(max-width:520px){.glass,.top,.dock,.sh,.pill,.chipb,.seg,.sel-btn,.sel-menu,#toast{--glass-blur:18px;--glass-sat:1.5}}
+@media(prefers-reduced-transparency:reduce){.glass::before,.top::before,.dock::before,.sh::before,.pill::before,.chipb::before,.seg::before,.sel-btn::before,.sel-menu::before,#toast::before{background:var(--card2);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),var(--glass-shadow)}.glass::after,.top::after,.dock::after,.sh::after,.pill::after,.chipb::after,.seg::after,.sel-btn::after,.sel-menu::after,#toast::after{display:none}}
+@media(prefers-contrast:more){.glass::before,.top::before,.dock::before,.sh::before,.pill::before,.chipb::before,.seg::before,.sel-btn::before,.sel-menu::before,#toast::before{background:rgba(0,0,0,.88);backdrop-filter:none;-webkit-backdrop-filter:none;border-color:rgba(255,255,255,.5)}.sel-opt[aria-selected="true"]{background:var(--g);color:var(--on-accent)}.sel-opt[aria-selected="true"]::after{color:var(--on-accent)}}
 </style>
 </head>
 <body>
@@ -385,8 +441,9 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const GOOGLE_CLIENT_ID=(document.querySelector('meta[name="google-client-id"]')?.content||'').trim();
 const GOOGLE_SCOPE='openid email profile https://www.googleapis.com/auth/drive.appdata';
-const SITE_VERSION='1.6.0';
+const SITE_VERSION='1.7.0';
 const SITE_UPDATES=[
+  {v:'1.7.0',date:'Nov 28, 2026',title:'Liquid Glass and smoother steps',items:['Controls, sheets and the tab bar now use a Liquid Glass material with layered highlights, refraction-like lensing and pointer-following light.','Native selects are replaced with custom menus that match the active theme color, including keyboard and accessibility support.','Steps, cards, tiles, messages and sheets now animate with softer, Apple-like motion.','Care guide PDFs use a calmer Apple-inspired layout with larger titles, rounded cards and theme-aware accents.']},
   {v:'1.6.0',date:'Nov 28, 2026',title:'Your brand, your care guides',items:['Care guide PDFs now use your business name, colors and logo. Lustre branding is no longer printed on them.','Added color palettes, a custom logo upload, Helvetica/Times/Courier fonts and adjustable text size.','Long names, notes and schedules now flow onto extra pages instead of running off the page.','The whole app now follows Apple design guidelines with system type, calmer surfaces and clearer controls.']},
   {v:'1.5.0',date:'Nov 2, 2026',title:'Customer care guides',items:['Create a care guide PDF for any service: full exterior, paint correction, interior detail, interior deep clean, trim, headlights, maintenance wash and engine bay.','Each guide is filled in with your customer’s name, vehicle, date, products used and your business details.','Share it straight from your phone, preview it, or download it. PDFs are generated on the device, so they work offline.','Say “care guide” to open it by voice.']},
   {v:'1.4.2',date:'Nov 2, 2026',title:'High-visibility themes',items:['Four appearance themes: Midnight, Signal, Cobalt and Hi-Vis.','Each theme keeps strong contrast for text and controls.','Fixed white bands at the top and bottom of the app on mobile.']},
@@ -637,7 +694,7 @@ function renderHero(){const j=S.job,m=M(),n=N(),pct=j.step/n*100;
   <div class="row" style="margin-top:14px"><button class="chipb" id="mchip">${ic('wrench')}${esc(m.n)}${ic('chev')}</button><button class="chipb" id="jedit">${ic('edit')}Edit job</button><button class="chipb" id="jnew">${ic('plus')}New job</button></div>`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{$('.rf')?.setAttribute('stroke-dasharray',pct+' 100');prevPct=pct}));
   $('#mchip').onclick=pickMode;$('#jedit').onclick=editJob;$('#jnew').onclick=()=>openOnboarding(false)}
-function renderStepper(){const j=S.job,steps=M().s;$('#stepper').classList.toggle('many',steps.length>5);$('#stepper').innerHTML=steps.map(([nm],i)=>`<button class="sn ${i<j.step?'done':i===j.step?'now':''}" data-s="${i}"><span class="dot">${i<j.step?ic('check'):i+1}</span>${nm}</button>`).join('');
+function renderStepper(){const j=S.job,steps=M().s;$('#stepper').classList.toggle('many',steps.length>5);$('#stepper').innerHTML=steps.map(([nm],i)=>`<button class="sn ${i<j.step?'done':i===j.step?'now':''}" data-s="${i}" style="--i:${i}"><span class="dot">${i<j.step?ic('check'):i+1}</span>${nm}</button>`).join('');
   $$('.sn').forEach(b=>b.onclick=()=>{j.step=+b.dataset.s;save();renderAll()})}
 const ck=st=>M().s[st][1].map((t,i)=>`<label class="ck"><input type="checkbox" data-k="${key(st,i)}" ${S.job.checks[key(st,i)]?'checked':''}><span>${esc(t)}</span></label>`).join('');
 document.addEventListener('change',e=>{const k=e.target.dataset?.k;if(!k)return;S.job.checks[k]=e.target.checked;save();$$(`input[data-k="${k}"]`).forEach(i=>i.checked=e.target.checked);renderNowCount()});
@@ -810,7 +867,7 @@ function loadWx(){return new Promise(res=>{if(!navigator.geolocation||!navigator
     S.wx={t:j.current.temperature_2m,rh:j.current.relative_humidity_2m,wind:j.current.wind_speed_10m,pop:Math.max(...j.hourly.precipitation_probability),uv:Math.round(Math.max(...j.hourly.uv_index)),at:Date.now()};save();renderWx();const a=advice(S.wx);if(a.length&&a[0]!=='Conditions look workable for most products.')triggerSystemAlert('Weather warning',a[0],'weather')}catch{toast('Could not load weather')}res(S.wx)},()=>{toast('Allow location to get site weather');res(S.wx)},{timeout:10000})})}
 $('#wxp').onclick=()=>{go('job');$('#wxs').scrollIntoView({behavior:'smooth'});if(!S.wx)loadWx()};
 const TILES=[['flask','Mix ratios',()=>go('tools','mix')],['timer','Timers',()=>go('tools','timers')],['gauge','Depth log',()=>go('tools','depth')],['camera','Snap photo',()=>go('log','photos')],['bulb','Upsell ideas',()=>upsell()],['msg','Text client',()=>go('log','texts')]];
-$('#tiles').innerHTML=TILES.map(([i,l],k)=>`<button class="tile" data-k="${k}">${ic(i)}${l}</button>`).join('');$$('.tile').forEach(b=>b.onclick=TILES[b.dataset.k][2]);
+$('#tiles').innerHTML=TILES.map(([i,l],k)=>`<button class="tile" data-k="${k}" style="--i:${k}">${ic(i)}${l}</button>`).join('');$$('.tile').forEach(b=>b.onclick=TILES[b.dataset.k][2]);
 /* ---------- customer care guide (PDF, generated in the browser) ---------- */
 function renderCare(){const j=S.job,done=j.step>=N(),names=jobModes().map(k=>MODES[k].n);
   $('#care').innerHTML=`<div class="nh"><div><div class="mut">${done?'Job complete':'Aftercare'}</div><h3>Customer care guide</h3></div></div><p class="mut" style="margin:0 0 12px">A PDF with aftercare for ${esc(names.join(' + '))}, filled in for ${esc(j.client||'your customer')}.</p><button class="btn ${done?'pri':''} wide" id="carebtn">${ic('list')}Create care guide PDF</button>`;
@@ -1539,6 +1596,37 @@ else{let seen='';try{seen=localStorage.getItem('lustre.seenVersion')||''}catch{}
 if(firstRun)setTimeout(()=>openOnboarding(true),400);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('/sw.js').catch(()=>{});
 Promise.all([document.fonts?.ready?.catch(()=>0),new Promise(r=>setTimeout(r,1600))]).then(()=>{$('#splash').classList.add('out');setTimeout(()=>$('#splash').remove(),800)});
+(()=>{
+  let uid=0;
+  const all=(root,sel)=>[...(root.matches?.(sel)?[root]:[]),...(root.querySelectorAll?.(sel)||[])];
+  const label=s=>{const o=s.selectedOptions[0]||s.options[0];return o?o.textContent.trim():''};
+  const close=()=>{for(const w of document.querySelectorAll('.sel.open')){w.classList.remove('open','up');w.querySelector('.sel-btn')?.setAttribute('aria-expanded','false')}};
+  const sync=s=>{const w=s.closest('.sel');if(!w)return;const v=w.querySelector('.sel-val'),b=w.querySelector('.sel-btn');if(v)v.textContent=label(s);w.classList.toggle('has-value',!!s.value);if(b)b.setAttribute('aria-label',s.getAttribute('aria-label')||'Choose '+label(s));for(const o of w.querySelectorAll('.sel-opt'))o.setAttribute('aria-selected',o.dataset.value===s.value?'true':'false')};
+  const place=w=>{const m=w.querySelector('.sel-menu'),r=w.getBoundingClientRect(),h=Math.max(150,Math.min(320,innerHeight-r.bottom-96));m.style.maxHeight=h+'px';w.classList.toggle('up',r.bottom+h>innerHeight-16)};
+  const open=w=>{close();place(w);w.classList.add('open');w.querySelector('.sel-btn').setAttribute('aria-expanded','true');(w.querySelector('.sel-opt[aria-selected="true"]')||w.querySelector('.sel-opt'))?.focus({preventScroll:true})};
+  const choose=(s,v)=>{const w=s.closest('.sel'),old=s.value;s.value=v;sync(s);close();if(old!==v){s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}w?.querySelector('.sel-btn')?.focus({preventScroll:true})};
+  const upgrade=root=>{
+    for(const s of all(root,'select.f:not([multiple])')){
+      if(s.dataset.custom)continue;
+      s.dataset.custom='1';
+      const w=document.createElement('div');w.className='sel';w.style.cssText=s.style.cssText;s.style.cssText='';
+      s.setAttribute('aria-hidden','true');s.tabIndex=-1;s.classList.add('sel-native');
+      const b=document.createElement('button');b.type='button';b.className='sel-btn glass';b.innerHTML='<span class="sel-val"></span><span class="sel-chev" aria-hidden="true"></span>';
+      const id='sel-menu-'+(++uid);b.setAttribute('aria-haspopup','listbox');b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',id);
+      const m=document.createElement('div');m.className='sel-menu glass';m.id=id;m.setAttribute('role','listbox');m.tabIndex=-1;
+      for(const o of s.options){const it=document.createElement('button');it.type='button';it.className='sel-opt';it.setAttribute('role','option');it.dataset.value=o.value;it.textContent=o.textContent;if(o.disabled)it.disabled=true;it.addEventListener('click',()=>choose(s,o.value));m.appendChild(it)}
+      s.after(w);w.append(s,b,m);sync(s);
+      s.addEventListener('change',()=>sync(s));
+      b.addEventListener('click',()=>w.classList.contains('open')?(close(),b.focus()):open(w));
+      b.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','Enter',' '].includes(e.key)){e.preventDefault();open(w)}});
+      m.addEventListener('keydown',e=>{const os=[...m.querySelectorAll('.sel-opt:not([disabled])')],i=os.indexOf(document.activeElement);if(e.key==='ArrowDown'){e.preventDefault();os[Math.min(i+1,os.length-1)]?.focus()}else if(e.key==='ArrowUp'){e.preventDefault();os[Math.max(i-1,0)]?.focus()}else if(e.key==='Home'){e.preventDefault();os[0]?.focus()}else if(e.key==='End'){e.preventDefault();os[os.length-1]?.focus()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();document.activeElement?.click()}else if(e.key==='Tab')close()});
+    }
+  };
+  upgrade(document);
+  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)upgrade(n)}).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('.sel'))close()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const w=document.querySelector('.sel.open');if(w){close();w.querySelector('.sel-btn')?.focus()}}});
+})();
 </script>
 </body>
 </html>
