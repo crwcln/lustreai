@@ -439,7 +439,7 @@ textarea.f{line-height:1.5}
 </section>
 
 <nav class="dock" id="dock" aria-label="Sections"><span class="ind"></span>
-  <button class="on" data-t="job"></button><button data-t="tools"></button><button data-t="ask"></button><button data-t="kit"></button><button data-t="log"></button></nav>
+  <button class="on" data-t="job"></button><button data-t="ask"></button><button data-t="tools"></button><button data-t="kit"></button><button data-t="log"></button></nav>
 </div>
 <div id="onboard" role="dialog" aria-modal="true" aria-label="New job setup"><div class="onbw">
   <div class="onbtop"><div class="lg" id="onblogo"></div><div class="onbprog"><i id="onbbar"></i></div><button class="pill" id="onbclose" aria-label="Close new job setup">×</button></div>
@@ -499,7 +499,7 @@ const LOGO='<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx=
 ['#splash .lg','#hlogo','#elogo','#onblogo'].forEach(s=>$(s).innerHTML=LOGO);
 $('#attach').innerHTML=ic('clip');$('#mic').innerHTML=ic('mic');$('#send').innerHTML=ic('up');$('#set').innerHTML=ic('sliders');$('#csay').innerHTML=ic('spk')+'Read aloud';
 $$('[data-cam]').forEach(b=>b.innerHTML=ic('camera')+(b.dataset.cam==='before'?'Before':'After'));
-$$('#dock button').forEach((b,i)=>{b.innerHTML=i===2?'<span class="lg asklogo" aria-hidden="true"></span>':ic(['list','flask','msg','wrench','book'][i])+['Job','Tools','Ask','Kit','Log'][i];if(i===2)b.setAttribute('aria-label','Ask')});$('#dock [data-t="ask"] .asklogo').innerHTML=LOGO;
+$$('#dock button').forEach((b,i)=>{b.innerHTML=i===1?'<span class="lg asklogo" aria-hidden="true"></span>':ic(['list','msg','flask','wrench','book'][i])+['Job','Ask','Tools','Kit','Log'][i];if(i===1)b.setAttribute('aria-label','Ask')});$('#dock [data-t="ask"] .asklogo').innerHTML=LOGO;
 
 /* ---------- data ---------- */
 const MODES={
@@ -695,7 +695,7 @@ function settings(){const vs=voices(),GV=['Kore','Charon','Puck','Aoede','Fenrir
 $('#set').onclick=settings;
 
 /* ---------- navigation ---------- */
-const TABS=['job','tools','ask','kit','log'];let cur='job';
+const TABS=['job','ask','tools','kit','log'];let cur='job';
 function go(t,sub){const from=TABS.indexOf(cur),to=TABS.indexOf(t);document.documentElement.style.setProperty('--pane-x',(to===from?0:to>from?14:-14)+'px');cur=t;$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));$$('#dock button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('#dock').style.setProperty('--ti',TABS.indexOf(t));$('#dock').dataset.active=t;
   if(sub){const p=$('#p-'+t);p.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.s===sub));p.querySelectorAll('.sub').forEach(s=>s.classList.toggle('on',s.id==='s-'+sub))}
   if(t==='ask')setTimeout(()=>chat.scrollTop=chat.scrollHeight,60)}
