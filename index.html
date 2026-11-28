@@ -287,27 +287,36 @@ textarea.f{line-height:1.5}
 .cgprev .mkb{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
 .cgprev b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cgprev small{display:block;font-size:11px;letter-spacing:.08em;opacity:.72}
-:root{--glass-tint:rgba(255,255,255,.075);--glass-edge:rgba(255,255,255,.2);--glass-blur:24px;--glass-sat:1.75;--glass-shadow:0 18px 46px -24px rgba(0,0,0,.78)}
-.glass,.top,.dock,.sh,.pill,.chipb,.seg,.sel-btn,.sel-menu,#toast{position:relative;isolation:isolate;--mx:50%;--my:0%}
-.glass::before,.top::before,.dock::before,.sh::before,.pill::before,.chipb::before,.seg::before,.sel-btn::before,.sel-menu::before,#toast::before{content:'';position:absolute;inset:0;z-index:-2;border:1px solid transparent;border-radius:inherit;background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.045) 38%,rgba(255,255,255,.012) 62%,rgba(255,255,255,.12)) padding-box,conic-gradient(from 140deg at 50% 0%,rgba(255,255,255,.46),rgba(255,255,255,.03) 24%,rgba(255,255,255,.34) 52%,rgba(255,255,255,.04) 76%,rgba(255,255,255,.5)) border-box,var(--glass-tint);backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(1.06) contrast(1.05);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(1.06) contrast(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.44),inset 0 -1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(0,0,0,.12),var(--glass-shadow);pointer-events:none}
-.glass::after,.top::after,.dock::after,.sh::after,.pill::after,.chipb::after,.seg::after,.sel-btn::after,.sel-menu::after,#toast::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(130px 90px at var(--mx) var(--my),rgba(255,255,255,.34),transparent 72%),linear-gradient(108deg,transparent 28%,rgba(255,255,255,.14) 46%,transparent 62%);backdrop-filter:saturate(2.1) brightness(1.08) contrast(1.12);-webkit-backdrop-filter:saturate(2.1) brightness(1.08) contrast(1.12);mix-blend-mode:screen;opacity:.78;pointer-events:none}
-.top>*,.dock>*,.sh>*,.pill>*,.chipb>*,.seg>*,.sel-btn>*,.sel-menu>*,#toast>*{position:relative;z-index:1}
-.top,.dock,.sh,.pill,.chipb,.seg,.sel-btn,.sel-menu,#toast{background:transparent;border-color:transparent;box-shadow:none}
-#sheet{background:rgba(3,6,4,.58);backdrop-filter:blur(20px) saturate(120%) brightness(.82);-webkit-backdrop-filter:blur(20px) saturate(120%) brightness(.82)}
-.seg button.on{background:rgba(255,255,255,.16);color:var(--g);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 12px rgba(0,0,0,.28)}
-.pill.on,.chipb.on{background:rgba(var(--g-rgb),.2)}
+.top,.dock,.sh,.pill,.chipb,.seg,#toast{position:relative}
+.top{background:transparent;border-color:transparent;box-shadow:none}
+.dock{min-height:72px;margin-bottom:max(14px,env(safe-area-inset-bottom));background:rgba(20,25,22,.72);border-color:transparent;box-shadow:none}
+.dock::before{content:'';position:absolute;left:50%;top:-26px;width:88px;height:88px;transform:translateX(-50%);border:1px solid var(--line);border-radius:50%;background:var(--bg);box-shadow:inset 0 -6px 14px rgba(0,0,0,.28),0 4px 12px rgba(0,0,0,.24);z-index:0}
+.dock>.ind,.dock button{position:relative;z-index:1}
+#dock [data-t="ask"]{width:66px;height:66px;min-height:66px;padding:0;border:4px solid var(--bg);border-radius:50%;background:var(--g);color:var(--on-accent);justify-self:center;align-self:center;transform:translateY(-26px);display:grid;place-items:center;box-shadow:0 10px 26px -10px rgba(var(--g-rgb),.7),inset 0 1px 0 rgba(255,255,255,.55);z-index:2}
+#dock [data-t="ask"]:active{transform:translateY(-26px) scale(.94)}
+#dock [data-t="ask"].on{background:var(--g);color:var(--on-accent)}
+#dock [data-t="ask"] .asklogo{width:38px;height:38px}
+#dock [data-t="ask"] .logo circle:first-child{fill:rgba(255,255,255,.16);stroke:rgba(255,255,255,.38)}
+#dock [data-t="ask"] .logo .a,#dock [data-t="ask"] .logo .a2{stroke:var(--on-accent)!important}
+#dock [data-t="ask"] .logo .dot{fill:var(--on-accent)}
+.sh{background:var(--card2);border-color:var(--line);box-shadow:0 -20px 60px -30px #000}
+.pill,.chipb{background:rgba(255,255,255,.065);border-color:var(--line);box-shadow:none}
+.seg{background:rgba(255,255,255,.065);border-color:var(--line);box-shadow:none}
+#toast{background:var(--card2);border-color:var(--line);box-shadow:0 12px 30px -14px #000}
+#sheet{background:rgba(0,0,0,.64);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.seg button.on{background:var(--card2);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.28)}
 .row>.sel{flex:1;min-width:110px}
 .sel{display:block;width:100%;position:relative;isolation:isolate}
 .sel[style]{width:auto}
 .sel-native{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:-1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
-.sel-btn{width:100%;min-height:48px;padding:0 42px 0 15px;border:1px solid transparent;border-radius:13px;color:var(--text);font:inherit;font-size:16px;font-weight:500;text-align:left;display:flex;align-items:center;cursor:pointer;transition:transform .24s var(--spring),border-color .26s,box-shadow .26s}
+.sel-btn{position:relative;width:100%;min-height:48px;padding:0 42px 0 15px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.055);box-shadow:inset 0 1px 0 rgba(255,255,255,.045);color:var(--text);font:inherit;font-size:16px;font-weight:500;text-align:left;display:flex;align-items:center;cursor:pointer;transition:transform .24s var(--spring),border-color .26s,box-shadow .26s}
 .sel-btn:hover{filter:brightness(1.06)}
 .sel-btn:focus-visible{outline:3px solid rgba(var(--g-rgb),.55);outline-offset:2px}
 .sel.has-value .sel-val{color:var(--g)}
 .sel-val{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sel-chev{position:absolute;right:15px;top:50%;width:9px;height:9px;margin-top:-6px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .3s var(--ease),border-color .3s}
 .sel.open .sel-chev{transform:rotate(225deg);border-color:var(--g)}
-.sel-menu{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:90;min-width:100%;max-height:min(320px,50dvh);overflow:auto;padding:6px;border-radius:16px;animation:selIn .28s var(--ease-out) both}
+.sel-menu{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:90;min-width:100%;max-height:min(320px,50dvh);overflow:auto;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--card2);box-shadow:0 18px 40px -18px #000;animation:selIn .28s var(--ease-out) both}
 .sel.up .sel-menu{top:auto;bottom:calc(100% + 8px)}
 .sel.open>.sel-menu{display:block}
 @keyframes selIn{from{opacity:0;transform:translateY(-6px) scale(.98)}}
@@ -340,9 +349,9 @@ textarea.f{line-height:1.5}
 .lg{transition:filter .5s var(--ease),transform .5s var(--spring)}
 .top .lg:hover{transform:rotate(-6deg) scale(1.04);filter:brightness(1.1)}
 .btn:active,.pill:active,.chipb:active,.sel-btn:active,.tile:active,.dot:active{transform:scale(.965)}
-@media(max-width:520px){.glass,.top,.dock,.sh,.pill,.chipb,.seg,.sel-btn,.sel-menu,#toast{--glass-blur:18px;--glass-sat:1.5}}
-@media(prefers-reduced-transparency:reduce){.glass::before,.top::before,.dock::before,.sh::before,.pill::before,.chipb::before,.seg::before,.sel-btn::before,.sel-menu::before,#toast::before{background:var(--card2);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),var(--glass-shadow)}.glass::after,.top::after,.dock::after,.sh::after,.pill::after,.chipb::after,.seg::after,.sel-btn::after,.sel-menu::after,#toast::after{display:none}}
-@media(prefers-contrast:more){.glass::before,.top::before,.dock::before,.sh::before,.pill::before,.chipb::before,.seg::before,.sel-btn::before,.sel-menu::before,#toast::before{background:rgba(0,0,0,.88);backdrop-filter:none;-webkit-backdrop-filter:none;border-color:rgba(255,255,255,.5)}.sel-opt[aria-selected="true"]{background:var(--g);color:var(--on-accent)}.sel-opt[aria-selected="true"]::after{color:var(--on-accent)}}
+@media(max-width:520px){.sel-menu{max-height:min(260px,45dvh)}}
+@media(prefers-reduced-transparency:reduce){#sheet{background:rgba(0,0,0,.84);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(prefers-contrast:more){.sel-opt[aria-selected="true"]{background:var(--g);color:var(--on-accent)}.sel-opt[aria-selected="true"]::after{color:var(--on-accent)}}
 </style>
 </head>
 <body>
@@ -443,7 +452,7 @@ const GOOGLE_CLIENT_ID=(document.querySelector('meta[name="google-client-id"]')?
 const GOOGLE_SCOPE='openid email profile https://www.googleapis.com/auth/drive.appdata';
 const SITE_VERSION='1.7.0';
 const SITE_UPDATES=[
-  {v:'1.7.0',date:'Nov 28, 2026',title:'Liquid Glass and smoother steps',items:['Controls, sheets and the tab bar now use a Liquid Glass material with layered highlights, refraction-like lensing and pointer-following light.','Native selects are replaced with custom menus that match the active theme color, including keyboard and accessibility support.','Steps, cards, tiles, messages and sheets now animate with softer, Apple-like motion.','Care guide PDFs use a calmer Apple-inspired layout with larger titles, rounded cards and theme-aware accents.']},
+  {v:'1.7.0',date:'Nov 28, 2026',title:'Theme-aware menus and smoother steps',items:['Controls and sheets use calmer translucent surfaces with crisp hairlines and soft shadows.','Native selects are replaced with custom menus that match the active theme color, including keyboard and accessibility support.','The Ask tab is now a larger circular Lustre button, with the tab bar shaped around it.','Steps, cards, tiles, messages and sheets now animate with softer, Apple-like motion.','Care guide PDFs use a calmer Apple-inspired layout with larger titles, rounded cards and theme-aware accents.']},
   {v:'1.6.0',date:'Nov 28, 2026',title:'Your brand, your care guides',items:['Care guide PDFs now use your business name, colors and logo. Lustre branding is no longer printed on them.','Added color palettes, a custom logo upload, Helvetica/Times/Courier fonts and adjustable text size.','Long names, notes and schedules now flow onto extra pages instead of running off the page.','The whole app now follows Apple design guidelines with system type, calmer surfaces and clearer controls.']},
   {v:'1.5.0',date:'Nov 2, 2026',title:'Customer care guides',items:['Create a care guide PDF for any service: full exterior, paint correction, interior detail, interior deep clean, trim, headlights, maintenance wash and engine bay.','Each guide is filled in with your customer’s name, vehicle, date, products used and your business details.','Share it straight from your phone, preview it, or download it. PDFs are generated on the device, so they work offline.','Say “care guide” to open it by voice.']},
   {v:'1.4.2',date:'Nov 2, 2026',title:'High-visibility themes',items:['Four appearance themes: Midnight, Signal, Cobalt and Hi-Vis.','Each theme keeps strong contrast for text and controls.','Fixed white bands at the top and bottom of the app on mobile.']},
@@ -485,7 +494,7 @@ const LOGO='<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx=
 ['#splash .lg','#hlogo','#elogo','#onblogo'].forEach(s=>$(s).innerHTML=LOGO);
 $('#attach').innerHTML=ic('clip');$('#mic').innerHTML=ic('mic');$('#send').innerHTML=ic('up');$('#set').innerHTML=ic('sliders');$('#csay').innerHTML=ic('spk')+'Read aloud';
 $$('[data-cam]').forEach(b=>b.innerHTML=ic('camera')+(b.dataset.cam==='before'?'Before':'After'));
-$$('#dock button').forEach((b,i)=>b.innerHTML=ic(['list','msg','flask','wrench','book'][i])+['Job','Ask','Tools','Kit','Log'][i]);
+$$('#dock button').forEach((b,i)=>{b.innerHTML=i===1?'<span class="lg asklogo" aria-hidden="true"></span>':ic(['list','msg','flask','wrench','book'][i])+['Job','Ask','Tools','Kit','Log'][i];if(i===1)b.setAttribute('aria-label','Ask')});$('#dock [data-t="ask"] .asklogo').innerHTML=LOGO;
 
 /* ---------- data ---------- */
 const MODES={
@@ -1611,9 +1620,9 @@ Promise.all([document.fonts?.ready?.catch(()=>0),new Promise(r=>setTimeout(r,160
       s.dataset.custom='1';
       const w=document.createElement('div');w.className='sel';w.style.cssText=s.style.cssText;s.style.cssText='';
       s.setAttribute('aria-hidden','true');s.tabIndex=-1;s.classList.add('sel-native');
-      const b=document.createElement('button');b.type='button';b.className='sel-btn glass';b.innerHTML='<span class="sel-val"></span><span class="sel-chev" aria-hidden="true"></span>';
+      const b=document.createElement('button');b.type='button';b.className='sel-btn';b.innerHTML='<span class="sel-val"></span><span class="sel-chev" aria-hidden="true"></span>';
       const id='sel-menu-'+(++uid);b.setAttribute('aria-haspopup','listbox');b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',id);
-      const m=document.createElement('div');m.className='sel-menu glass';m.id=id;m.setAttribute('role','listbox');m.tabIndex=-1;
+      const m=document.createElement('div');m.className='sel-menu';m.id=id;m.setAttribute('role','listbox');m.tabIndex=-1;
       for(const o of s.options){const it=document.createElement('button');it.type='button';it.className='sel-opt';it.setAttribute('role','option');it.dataset.value=o.value;it.textContent=o.textContent;if(o.disabled)it.disabled=true;it.addEventListener('click',()=>choose(s,o.value));m.appendChild(it)}
       s.after(w);w.append(s,b,m);sync(s);
       s.addEventListener('change',()=>sync(s));
