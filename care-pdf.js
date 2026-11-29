@@ -200,7 +200,7 @@ function _logo(o, brand) {
 }
 
 /* ---------- tiny PDF builder ---------- */
-const PW = 612, PH = 792, M = 44, CW = PW - M * 2;
+const PW = 612, PH = 792, M = 52, CW = PW - M * 2;
 const _f = n => (Math.round(n * 100) / 100).toString();
 const _esc = s => s.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
 
@@ -211,8 +211,8 @@ class Doc {
     this.compact = false; this.label = ''; this.logo = null; this.logoId = 0;
   }
   get s() { return this.cur; }
-  get top() { return this.compact ? 66 : 118; }
-  get bottom() { return PH - 62; }
+  get top() { return this.compact ? 64 : 110; }
+  get bottom() { return PH - 66; }
   page(compact, label) {
     if (label) this.label = label;
     this.cur = []; this.pages.push(this.cur); this.n++; this.compact = !!compact;
@@ -242,7 +242,7 @@ class Doc {
     this.rect(x, y, w, h, fill, k, C.cardEdge);
     this.line(x + k, y + 1, x + w - k, y + 1, C.cardHi, 1);
   }
-  tracked(s, x, y, size, col, align) { this.txt(_track(s), x, y, size, true, col, align, true, false); }
+  tracked(s, x, y, size, col, align) { this.txt(_enc(_track(s)), x, y, size, true, col, align, true, false); }
   /* draws one line of text; y is the baseline measured from the top */
   txt(s, x, y, size, bold, col, align, pre, head) {
     if (!pre) s = _enc(s); const fs = head ? this.headFont : this.font;
@@ -268,141 +268,149 @@ class Doc {
 
   hero() {
     const o = this.o, C = this.C;
-    this.rect(0, 0, PW, 96, C.header); this.line(0, 96, PW, 96, C.cardEdge, 1); this.rect(0, 97, PW, 2, C.accent);
+    this.rect(0, 0, PW, 84, C.header); this.line(0, 84, PW, 84, C.cardEdge, 1); this.rect(0, 85, PW, 2, C.accent);
     let nameX = M;
     if (this.logo) {
-      const h = 44, w = Math.min(116, h * this.logo.w / this.logo.h);
-      this.image(this.logoId, M, 26, w, h); nameX = M + w + 16;
+      const h = 38, w = Math.min(104, h * this.logo.w / this.logo.h);
+      this.image(this.logoId, M, 23, w, h); nameX = M + w + 14;
     } else {
       const initials = String(o.biz.name || 'Your detailer').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase() || 'YD';
-      this.circle(M + 23, 48, 23, C.accent);
-      this.fitOne(initials, M + 23, 54, 36, 13, true, C.accentText, 'c', true, 9);
-      nameX = M + 58;
+      this.circle(M + 19, 42, 19, C.accent);
+      this.fitOne(initials, M + 19, 47, 30, 11.5, true, C.accentText, 'c', true, 9);
+      nameX = M + 48;
     }
-    const rightW = 140, avail = Math.max(120, PW - M - rightW - nameX - 12);
+    const rightW = 154, avail = Math.max(120, PW - M - rightW - nameX - 12);
     const biz = [o.biz.name || 'Your detailer', o.biz.phone].filter(Boolean).join('  ·  ');
-    this.fitOne(biz, nameX, 50, avail, 19, true, C.headerText, 'l', true, 10);
-    this.tracked(C.tagline, nameX, 70, 8.5, C.muted, 'l');
-    this.fitOne(o.dateText, PW - M, 50, rightW, 10, false, C.headerText, 'r', false, 7);
-    this.y = 118;
+    this.fitOne(biz, nameX, 41, avail, 17, true, C.headerText, 'l', true, 9);
+    this.tracked(C.tagline, nameX, 61, 7.5, C.muted, 'l');
+    this.tracked('PREPARED', PW - M - rightW, 39, 7.5, C.muted, 'l');
+    this.fitOne(o.dateText, PW - M, 61, rightW, 10.5, false, C.headerText, 'r', false, 7);
+    this.y = 110;
   }
   bar(label) {
     const C = this.C, rightW = 170;
-    this.rect(0, 0, PW, 40, C.header); this.line(0, 40, PW, 40, C.cardEdge, 1); this.rect(0, 41, PW, 2, C.accent);
+    this.rect(0, 0, PW, 36, C.header); this.line(0, 36, PW, 36, C.cardEdge, 1); this.rect(0, 37, PW, 2, C.accent);
     const biz = [this.o.biz.name || 'Your detailer', this.o.biz.phone].filter(Boolean).join('  ·  ');
-    this.fitOne(biz, M, 25, PW - M * 2 - rightW - 12, 11, true, C.headerText, 'l', true, 8);
-    this.fitOne(label || '', PW - M, 25, rightW, 10, false, C.muted, 'r', false, 7);
-    this.y = 66;
+    this.fitOne(biz, M, 23, PW - M * 2 - rightW - 12, 10.5, true, C.headerText, 'l', true, 8);
+    this.fitOne(label || '', PW - M, 23, rightW, 9.5, false, C.muted, 'r', false, 7);
+    this.y = 64;
   }
   footer(i, total) {
     this.cur = this.pages[i]; const C = this.C, o = this.o;
-    this.line(M, PH - 44, PW - M, PH - 44, C.line);
-    this.fitOne([o.biz.name, o.biz.phone].filter(Boolean).join('  ·  ') || 'Care guide', M, PH - 30, CW * .65, 8.5, true, C.muted, 'l', false, 7);
-    this.fitOne(`Page ${i + 1} of ${total}`, PW - M, PH - 30, 90, 8.5, false, C.muted, 'r', false, 7);
-    this.fitOne(C.footer, PW / 2, PH - 16, CW, 7, false, _mix(C.muted, [1, 1, 1], .25), 'c', false, 5.5);
+    this.line(M, PH - 48, PW - M, PH - 48, C.line);
+    this.fitOne([o.biz.name, o.biz.phone].filter(Boolean).join('  ·  ') || 'Care guide', M, PH - 33, CW * .65, 8, true, C.muted, 'l', false, 7);
+    this.fitOne(`Page ${i + 1} of ${total}`, PW - M, PH - 33, 90, 8, false, C.muted, 'r', false, 7);
+    this.fitOne(C.footer, PW / 2, PH - 19, CW, 7, false, _mix(C.muted, [1, 1, 1], .25), 'c', false, 5.5);
   }
 
   /* ----- blocks: every block flows onto another page instead of running off the bottom ----- */
   heading(t, col) {
-    const C = this.C, size = 13, lead = 17, lines = _wrap(t, size, true, CW, this.headFont), h = lines.length * lead;
-    this.need(h + 12);
-    lines.forEach((l, i) => this.txt(l, M, this.y + 12 + i * lead, size, true, col || C.ink, 'l', true, true));
-    this.y += h + 8;
-    return h + 8;
+    const C = this.C, size = 17, lead = 21, lines = _wrap(t, size, true, CW, this.headFont), h = lines.length * lead;
+    this.need(h + 34);
+    this.rect(M, this.y + 4, 18, 2, col || C.accent, 1);
+    lines.forEach((l, i) => this.txt(l, M, this.y + 27 + i * lead, size, true, C.ink, 'l', true, true));
+    this.y += h + 34;
+    return h + 34;
   }
   box(title, items, bg, accent, titleCol) {
-    const C = this.C, size = this.bodySize, lead = size * 1.36, pad = 16, w = CW;
-    const list = (items || []).map(t => _wrap(String(t ?? ''), size, false, w - pad * 2 - 31, this.font));
+    const C = this.C, size = this.bodySize, lead = size * 1.45, pad = 18, w = CW;
+    const list = (items || []).map(t => _wrap(String(t ?? ''), size, false, w - pad * 2 - 20, this.font));
     let idx = 0, li = 0, part = 0, guard = 0;
     while (idx < list.length || (part === 0 && !list.length)) {
       if (++guard > 500) break;
       const tl = _wrap(part ? title + ' (continued)' : title, 12, true, w - pad * 2 - 18, this.headFont);
-      const headH = tl.length * 16 + 10;
-      if (this.y + pad * 2 + headH + lead + 8 > this.bottom) this.page(true, this.label);
+      const headH = tl.length * 16 + 14;
+      if (this.y + pad * 2 + headH + lead + 10 > this.bottom) this.page(true, this.label);
       const avail = this.bottom - this.y - pad * 2 - headH;
       const rows = []; let contentH = 0;
       outer: while (idx < list.length) {
         const lines = list[idx];
-        if (li >= lines.length) { idx++; li = 0; if (contentH + 5 <= avail) { rows.push({ gap: 5 }); contentH += 5; } continue; }
+        if (li >= lines.length) { idx++; li = 0; if (contentH + 6 <= avail) { rows.push({ gap: 6 }); contentH += 6; } continue; }
         if (contentH + lead > avail) break outer;
         rows.push({ text: lines[li], start: li === 0 }); contentH += lead; li++;
       }
       const h = pad * 2 + headH + contentH;
-      this.card(M, this.y, w, h, bg, 14);
-      this.rect(M + 16, this.y + 17, 3, Math.max(4, h - 34), accent, 1.5);
-      tl.forEach((l, i) => this.txt(l, M + pad + 8, this.y + pad + 12 + i * 16, 12, true, titleCol, 'l', true, true));
+      this.card(M, this.y, w, h, bg, 10);
+      this.rect(M + pad, this.y + 16, 18, 2, accent, 1);
+      tl.forEach((l, i) => this.txt(l, M + pad, this.y + pad + 13 + i * 16, 12, true, titleCol, 'l', true, true));
       let ty = this.y + pad + headH + 8;
       rows.forEach(r => {
         if (r.gap) { ty += r.gap; return; }
-        if (r.start) this.circle(M + pad + 10, ty - 3.5, 2, accent);
-        this.txt(r.text, M + pad + 20, ty, size, false, C.ink, 'l', true, false); ty += lead;
+        if (r.start) this.circle(M + pad + 3, ty - 3.2, 1.6, accent);
+        this.txt(r.text, M + pad + 16, ty, size, false, C.ink, 'l', true, false); ty += lead;
       });
-      this.y += h + 12;
+      this.y += h + 16;
       if (idx >= list.length) break;
       part++;
     }
   }
   columns(dos, donts) {
-    const C = this.C, size = this.bodySize, lead = size * 1.36, gap = 14, cw = (CW - gap) / 2, tw = cw - 30;
+    const C = this.C, size = this.bodySize, lead = size * 1.45, gap = 18, cw = (CW - gap) / 2, tw = cw - 34;
     const rows = [];
     for (let i = 0; i < Math.max(dos.length, donts.length); i++) {
       const l = _wrap(dos[i] || '', size, false, tw, this.font), r = _wrap(donts[i] || '', size, false, tw, this.font);
-      rows.push({ l, r, h: Math.max(l.length, r.length) * lead + 5 });
+      rows.push({ l, r, h: Math.max(l.length, r.length) * lead + 10 });
     }
-    let idx = 0, guard = 0;
+    let idx = 0, part = 0, guard = 0;
     while (idx < rows.length) {
       if (++guard > 500) break;
-      const headH = 52;
-      if (this.y + headH + 16 + rows[idx].h + 6 > this.bottom) this.page(true, this.label);
-      const avail = this.bottom - this.y - headH - 16, take = []; let hh = 0;
+      const headH = 34;
+      if (this.y + headH + 22 + rows[idx].h + 10 > this.bottom) this.page(true, this.label);
+      const avail = this.bottom - this.y - headH - 22 - 10, take = []; let hh = 0;
       while (idx < rows.length && hh + rows[idx].h <= avail) { hh += rows[idx].h; take.push(rows[idx]); idx++; }
       if (!take.length) { this.page(true, this.label); continue; }
-      const h = headH + 16 + hh, y0 = this.y;
+      const h = headH + 22 + hh, y0 = this.y;
       [[0, 'DO', C.positive, take.map(r => r.l)], [1, 'DON\u2019T', C.negative, take.map(r => r.r)]].forEach(([k, label, col, all]) => {
-        const x = M + k * (cw + gap), tc = _on(col), soft = col === C.positive ? C.positiveSoft : C.negativeSoft;
-        this.card(x, y0, cw, h, soft, 14);
-        this.rect(x + 14, y0 + 14, 66, 24, col, 12);
-        this.txt(label, x + 47, y0 + 30, 10, true, tc, 'c', true, true);
-        let ty = y0 + headH + 8;
-        all.forEach(lines => {
+        const x = M + k * (cw + gap);
+        this.card(x, y0, cw, h, [1, 1, 1], 10);
+        this.rect(x + 12, y0, cw - 24, 2, col, 1);
+        this.circle(x + 17, y0 + 21, 2.4, col);
+        this.tracked(part ? label + ' (continued)' : label, x + 27, y0 + 25, 9, col, 'l');
+        let ty = y0 + headH + 14;
+        all.forEach((lines, j) => {
           if (!lines.length) return;
-          this.circle(x + 18, ty - 3.5, 2, col);
-          lines.forEach(s => { this.txt(s, x + 28, ty, size, false, C.ink, 'l', true, false); ty += lead; });
-          ty += 5;
+          if (j) this.line(x + 16, ty - 9, x + cw - 16, ty - 9, C.line, .6);
+          lines.forEach(s => { this.txt(s, x + 17, ty, size, false, C.ink, 'l', true, false); ty += lead; });
+          ty += 10;
         });
       });
-      this.y += h + 12;
+      this.y += h + 16;
+      if (idx < rows.length) part++;
     }
   }
   table(rows, title) {
-    const C = this.C, size = this.bodySize, lead = size * 1.36, pad = 8, c1 = 112, w2 = CW - c1 - pad * 3;
+    const C = this.C, size = this.bodySize, lead = size * 1.45, pad = 10, c1 = 116, w2 = CW - c1 - pad * 3;
     const rs = rows.map(([a, b]) => {
-      const l = _wrap(a, size, true, c1 - pad, this.font), r = _wrap(b, size, false, w2, this.font);
-      return { l, r, h: Math.max(l.length, r.length) * lead + pad * 2 };
+      const l = _wrap(a, size, true, c1 - pad * 2, this.font), r = _wrap(b, size, false, w2, this.font);
+      return { l, r, h: Math.max(l.length, r.length) * lead + 16 };
     });
     let idx = 0, first = true, guard = 0;
     while (idx < rs.length) {
       if (++guard > 500) break;
-      const headH = 22;
-      if (first && title) {
-        const th = _wrap(title, 13, true, CW, this.headFont).length * 17 + 20;
-        if (this.y + th + headH + 8 + rs[idx].h > this.bottom) this.page(true, this.label);
-        this.heading(title);
-      } else if (this.y + headH + 10 + rs[idx].h > this.bottom) this.page(true, this.label);
-      const avail = this.bottom - this.y - headH, take = []; let hh = 0;
+      const headH = 28, minRows = Math.min(2, rs.length);
+      const th = first && title ? _wrap(title, 17, true, CW, this.headFont).length * 21 + 34 : 0;
+      let fit = 0, fh = 0;
+      const preAvail = this.bottom - this.y - th - headH - 14;
+      while (idx + fit < rs.length && fh + rs[idx + fit].h <= preAvail) { fh += rs[idx + fit].h; fit++; }
+      if (fit < minRows && idx + fit < rs.length) this.page(true, this.label);
+      if (first && title) this.heading(title);
+      const avail = this.bottom - this.y - headH - 14, take = []; let hh = 0;
       while (idx < rs.length && hh + rs[idx].h <= avail) { hh += rs[idx].h; take.push(rs[idx]); idx++; }
       if (!take.length) { this.page(true, this.label); continue; }
-      this.rect(M, this.y, CW, headH, C.card, 10, C.cardEdge); this.line(M, this.y + headH, M + CW, this.y + headH, C.cardEdge, 1);
-      this.txt('WHEN', M + pad, this.y + 14.5, 8.5, true, C.muted, 'l', true, true);
-      this.txt('WHAT TO DO', M + c1 + pad * 2, this.y + 14.5, 8.5, true, C.muted, 'l', true, true);
-      this.y += headH;
+      const y0 = this.y, h = headH + hh;
+      this.card(M, y0, CW, h, [1, 1, 1], 10);
+      this.rect(M, y0, CW, headH, C.cardHi, 10);
+      this.line(M, y0 + headH, M + CW, y0 + headH, C.cardEdge, 1);
+      this.tracked('WHEN', M + pad, y0 + 18, 7.5, C.muted, 'l');
+      this.tracked('WHAT TO DO', M + c1 + pad, y0 + 18, 7.5, C.muted, 'l');
+      let ry = y0 + headH;
       take.forEach((r, i) => {
-        if (i % 2 === 0) this.rect(M, this.y, CW, r.h, C.cardHi);
-        r.l.forEach((s, k) => this.txt(s, M + pad, this.y + pad + 10 + k * lead, size, true, C.ink, 'l', true, true));
-        r.r.forEach((s, k) => this.txt(s, M + c1 + pad * 2, this.y + pad + 10 + k * lead, size, false, C.ink, 'l', true, false));
-        this.y += r.h;
+        if (i) this.line(M, ry, M + CW, ry, C.line, .6);
+        r.l.forEach((s, k) => this.txt(s, M + pad, ry + 12 + k * lead, size, true, C.ink, 'l', true, true));
+        r.r.forEach((s, k) => this.txt(s, M + c1 + pad, ry + 12 + k * lead, size, false, C.ink, 'l', true, false));
+        ry += r.h;
       });
-      this.line(M, this.y, M + CW, this.y, C.line); this.y += 18;
+      this.y = y0 + h + 16;
       first = false;
     }
   }
@@ -411,33 +419,36 @@ class Doc {
     const items = [['PREPARED FOR', o.client || 'Not provided'], ['VEHICLE', o.vehicle || 'Not provided'], ['SERVICE', o.serviceText], ['DATE', o.dateText]];
     if (o.products) items.push(['PRODUCTS USED', o.products]);
     if (o.biz.name) items.push(['DETAILER', [o.biz.name, o.biz.phone].filter(Boolean).join('  ·  ')]);
-    const labelW = 116, valueW = CW - labelW - 34, size = 11.5, lead = 15;
-    const maxLines = Math.max(1, Math.floor((this.bottom - this.top - 60) / lead)), rows = [];
+    const size = 11, lead = 14, pad = 18, gutter = 24, colW = (CW - pad * 2 - gutter) / 2;
+    const maxLines = Math.max(1, Math.floor((this.bottom - Math.max(this.top, 64) - 52) / lead));
+    const fields = [];
     for (const [key, value] of items) {
-      const lines = _wrap(value, size, true, valueW, this.headFont);
-      if (!lines.length) lines.push('');
-      for (let s = 0; s < lines.length; s += maxLines) rows.push({ key: key + (s ? ' (cont.)' : ''), lines: lines.slice(s, s + maxLines) });
+      const lines = _wrap(value, size, true, colW, this.headFont);
+      const all = lines.length ? lines : [''];
+      for (let i = 0; i < all.length; i += maxLines) fields.push({ key: key + (i ? ' (cont.)' : ''), lines: all.slice(i, i + maxLines), h: 38 + all.slice(i, i + maxLines).length * lead });
     }
+    const rows = [];
+    for (let i = 0; i < fields.length; i += 2) rows.push({ fields: fields.slice(i, i + 2), h: Math.max(...fields.slice(i, i + 2).map(f => f.h)) });
     let idx = 0, guard = 0;
     while (idx < rows.length) {
       if (++guard > 500) break;
-      if (this.y + 48 > this.bottom) this.page(true, this.label);
-      const avail = this.bottom - this.y - 20, take = []; let hh = 0;
-      while (idx < rows.length) {
-        const rh = Math.max(1, rows[idx].lines.length) * lead + 18;
-        if (hh + rh > avail && take.length) break;
-        hh += rh; take.push(rows[idx]); idx++;
-      }
-      const h = hh + 10;
-      this.card(M, this.y, CW, h, C.card, 14);
-      let y = this.y + 12;
-      take.forEach((r, j) => {
-        this.tracked(r.key, M + 16, y + 11, 8, C.muted, 'l');
-        r.lines.forEach((l, k) => this.txt(l, M + labelW + 18, y + 12 + k * lead, size, true, C.ink, 'l', true, true));
-        y += Math.max(1, r.lines.length) * lead + 18;
-        if (j < take.length - 1) this.line(M + 16, y - 9, M + CW - 16, y - 9, C.line, .7);
+      if (this.y + rows[idx].h > this.bottom) this.page(true, this.label);
+      const y0 = this.y, take = []; let h = 0;
+      while (idx < rows.length && h + rows[idx].h <= this.bottom - y0) { h += rows[idx].h; take.push(rows[idx]); idx++; }
+      if (!take.length) { this.page(true, this.label); continue; }
+      this.card(M, y0, CW, h, C.card, 10);
+      let ry = y0;
+      take.forEach((row, j) => {
+        if (j) this.line(M + pad, ry, M + CW - pad, ry, C.line, .7);
+        row.fields.forEach((f, k) => {
+          const x = M + pad + k * (colW + gutter);
+          this.tracked(f.key, x, ry + 17, 7.5, C.muted, 'l');
+          f.lines.forEach((l, n) => this.txt(l, x, ry + 36 + n * lead, size, true, C.ink, 'l', true, true));
+        });
+        if (row.fields.length === 2) this.line(M + pad + colW + gutter / 2, ry + 10, M + pad + colW + gutter / 2, ry + row.h - 10, C.line, .7);
+        ry += row.h;
       });
-      this.y += h + 18;
+      this.y = y0 + h + 16;
     }
   }
 }
@@ -459,25 +470,24 @@ function makeCarePdf(o) {
   doc.logo = _logo(o, brandOpt);
   doc.page(false);
   const title = 'Care guide for your ' + (o.vehicle || 'vehicle');
-  doc.tracked('CARE GUIDE', M, doc.y + 12, 8.5, O.palette.muted, 'l');
-  doc.y += 20;
-  doc.y += doc.write(title, M, doc.y + 30, CW, 30, true, O.palette.ink, 35, true) * 35 + 10;
-  doc.line(M, doc.y - 4, M + CW, doc.y - 4, O.palette.line, .8);
-  doc.y += 12;
-  doc.need(48);
-  const pillH = 26;
-  doc.card(M, doc.y, CW, pillH, O.palette.accentSoft, 13);
-  doc.fitOne(names.join('  +  '), M + 16, doc.y + 17, CW - 32, 11, true, O.palette.accent, 'l', false, 8);
-  doc.y += pillH + 18;
-  doc.need(60);
+  doc.tracked('CARE GUIDE', M, doc.y + 10, 7.5, O.palette.muted, 'l');
+  doc.y += 30;
+  doc.y += doc.write(title, M, doc.y + 28, CW, 28, true, O.palette.ink, 33, true) * 33 + 16;
+  doc.line(M, doc.y - 10, M + CW, doc.y - 10, O.palette.line, .8);
+  doc.y += 28;
+  doc.tracked('SERVICES', M, doc.y + 9, 7.5, O.palette.muted, 'l');
+  doc.rect(M, doc.y + 17, 18, 2, O.palette.accent, 1);
+  doc.fitOne(names.join('  +  '), M + 24, doc.y + 21, CW - 24, 11.5, true, O.palette.accent, 'l', false, 8);
+  doc.y += 42;
   doc.customerCard();
   if (o.note && o.note.trim()) doc.box('A note from ' + (O.biz.name || 'your detailer'), [o.note.trim()], O.palette.warningSoft, O.palette.warning, O.palette.warning);
   services.forEach((mode, si) => {
     const c = CARE[mode];
-    if (si > 0) { doc.label = names[si]; doc.page(true, names[si]); }
-    if (services.length > 1) doc.heading(names[si], O.palette.accent);
+    doc.label = names[si];
+    if (services.length > 1) { doc.page(true, names[si]); doc.heading(names[si], O.palette.accent); }
     doc.box(sub(c.first[0], mode), c.first[1].map(t => sub(t, mode)), O.palette.accentSoft, O.palette.accent, O.palette.ink);
     doc.columns(c.dos, c.donts);
+    if (services.length > 1) doc.page(true, names[si]);
     doc.table(c.schedule, 'Keeping it looking its best');
     doc.box('Call or text me if…', c.call, O.palette.warningSoft, O.palette.warning, O.palette.ink);
   });
