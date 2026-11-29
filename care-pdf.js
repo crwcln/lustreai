@@ -280,16 +280,17 @@ class Doc {
       nameX = M + 58;
     }
     const rightW = 140, avail = Math.max(120, PW - M - rightW - nameX - 12);
-    this.fitOne(o.biz.name || 'Your detailer', nameX, 50, avail, 21, true, C.headerText, 'l', true, 12);
+    const biz = [o.biz.name || 'Your detailer', o.biz.phone].filter(Boolean).join('  ·  ');
+    this.fitOne(biz, nameX, 50, avail, 19, true, C.headerText, 'l', true, 10);
     this.tracked(C.tagline, nameX, 70, 8.5, C.muted, 'l');
     this.fitOne(o.dateText, PW - M, 50, rightW, 10, false, C.headerText, 'r', false, 7);
-    if (o.biz.phone) this.fitOne(o.biz.phone, PW - M, 68, rightW, 10, true, C.muted, 'r', false, 7);
     this.y = 118;
   }
   bar(label) {
     const C = this.C, rightW = 170;
     this.rect(0, 0, PW, 40, C.header); this.line(0, 40, PW, 40, C.cardEdge, 1); this.rect(0, 41, PW, 2, C.accent);
-    this.fitOne(this.o.biz.name || 'Your detailer', M, 25, PW - M * 2 - rightW - 12, 11, true, C.headerText, 'l', true, 8);
+    const biz = [this.o.biz.name || 'Your detailer', this.o.biz.phone].filter(Boolean).join('  ·  ');
+    this.fitOne(biz, M, 25, PW - M * 2 - rightW - 12, 11, true, C.headerText, 'l', true, 8);
     this.fitOne(label || '', PW - M, 25, rightW, 10, false, C.muted, 'r', false, 7);
     this.y = 66;
   }
@@ -407,7 +408,7 @@ class Doc {
   }
   customerCard() {
     const o = this.o, C = this.C;
-    const items = [['PREPARED FOR', o.client || '—'], ['VEHICLE', o.vehicle || '—'], ['SERVICE', o.serviceText], ['DATE', o.dateText]];
+    const items = [['PREPARED FOR', o.client || 'Not provided'], ['VEHICLE', o.vehicle || 'Not provided'], ['SERVICE', o.serviceText], ['DATE', o.dateText]];
     if (o.products) items.push(['PRODUCTS USED', o.products]);
     if (o.biz.name) items.push(['DETAILER', [o.biz.name, o.biz.phone].filter(Boolean).join('  ·  ')]);
     const labelW = 116, valueW = CW - labelW - 34, size = 11.5, lead = 15;
@@ -447,7 +448,7 @@ function makeCarePdf(o) {
   const names = services.map(k => (o.serviceNames && o.serviceNames[k]) || k);
   const d = o.date ? new Date(o.date + 'T12:00:00') : new Date();
   const dateText = isNaN(d) ? '' : d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-  const sub = (s, mode) => String(s).replace(/\{dry\}/g, (o.dry || (CARE[mode].defaults.dry) || 'the time I told you')).replace(/\{wash\}/g, (o.wash || CARE[mode].defaults.wash || 'the time I told you'));
+  const sub = (s, mode) => String(s).replace(/\{dry\}/g, (o.dry || (CARE[mode].defaults.dry) || 'the agreed time')).replace(/\{wash\}/g, (o.wash || CARE[mode].defaults.wash || 'the agreed time'));
   const brandOpt = { ...(o.brand || o.branding || {}), ...(o.biz?.brand || {}) };
   const font = PDF_FONTS[o.font || o.fontFamily || o.bodyFont] ? (o.font || o.fontFamily || o.bodyFont) : 'helvetica';
   const headingFont = PDF_FONTS[o.headingFont] ? o.headingFont : font;
