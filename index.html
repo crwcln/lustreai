@@ -241,6 +241,8 @@ body{font-size:16px;line-height:1.5;background-image:none}
 .top h1{font:700 27px/1.05 var(--sans);letter-spacing:-.035em}
 .pill{min-height:44px;padding:0 12px;border-radius:13px;background:rgba(255,255,255,.065);font-weight:500}
 .pill.on{background:rgba(var(--g-rgb),.2);color:var(--g);border-color:rgba(var(--g-rgb),.45)}
+.pill.busy,.pill.speaking{color:var(--g);border-color:rgba(var(--g-rgb),.55)}.pill.busy::after,.pill.speaking::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--g);animation:ttsDot 1s var(--ease) infinite}@keyframes ttsDot{50%{opacity:.35;transform:scale(.72)}}
+#csay.busy,#csay.speaking{box-shadow:inset 0 0 0 1px rgba(var(--g-rgb),.55)}#csay.busy .i,#csay.speaking .i{animation:ttsDot 1s var(--ease) infinite}
 .scroll{padding:12px 20px 28px}
 .card{background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 0 rgba(255,255,255,.045),0 14px 30px -26px #000}
 .card.hero{background:var(--card2)}
@@ -659,7 +661,7 @@ function showUpdates(){
 }
 
 /* ---------- voice out ---------- */
-let actx,src,sid=0,ttsBusyUntil=0;
+let actx,src,sid=0,ttsBusyUntil=0,ttsState='idle',ttsSources=[],ttsControllers=new Set(),ttsLive=0,ttsPending=0,ttsNext=0,ttsSeq=0,ttsNextSeq=0,ttsHeld=new Map(),ttsFirst=[],ttsFirstDur=0,ttsStarted=false,ttsDevice=false,ttsFallback=false,ttsFirstTimer=null,ttsOfflineAt=0,ttsErrorAt=0;
 const unlock=()=>{try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}};
 addEventListener('pointerdown',unlock,{once:true});
 const clean=t=>t.replace(/[*_`#>]/g,'').replace(/µm/g,' microns').replace(/\bfl\.? ?oz\b/gi,'fluid ounces').replace(/\boz\b/gi,'ounces').replace(/\bmL\b/g,'milliliters').replace(/\b1\s*:\s*(\d+)/g,'1 to $1').replace(/°F/g,' degrees').replace(/\bAPC\b/g,'A P C').replace(/\bIPA\b/g,'I P A').replace(/\bPPF\b/g,'P P F').replace(/\n+/g,'. ').replace(/\s-\s/g,', ').replace(/\s+/g,' ').trim();
@@ -667,13 +669,29 @@ function voices(){return(speechSynthesis?.getVoices?.()||[]).filter(v=>/^en/i.te
 function pickVoice(){const v=voices();if(S.dv){const f=v.find(x=>x.name===S.dv);if(f)return f}
   const sc=x=>(/natural|neural/i.test(x.name)?50:0)+(/premium|enhanced/i.test(x.name)?40:0)+(/google/i.test(x.name)?30:0)+(/siri|ava|samantha|aria|jenny|guy/i.test(x.name)?20:0)+(/en[-_]US/i.test(x.lang)?8:0)+(x.localService?0:3);
   return v.sort((a,b)=>sc(b)-sc(a))[0]}
-function speakDev(t){const syn=window.speechSynthesis;if(!syn)return;syn.cancel();const v=pickVoice();(t.match(/[^.!?]+[.!?]*/g)||[t]).forEach(s=>{s=s.trim();if(!s)return;const u=new SpeechSynthesisUtterance(s);if(v){u.voice=v;u.lang=v.lang}u.rate=S.rate;syn.speak(u)})}
-function stopSpeech(){sid++;ttsBusyUntil=0;try{src?.stop()}catch{}try{speechSynthesis?.cancel()}catch{}}
-async function speak(t,force){if(!S.audio&&!force)return;t=clean(t).slice(0,700);if(!t)return;stopSpeech();const id=sid;ttsBusyUntil=Date.now()+Math.min(20000,t.length*75+1500);
-  if(S.engine==='gemini'&&navigator.onLine&&actx){try{const r=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,voice:S.gv})});if(!r.ok)throw 0;const{pcm,rate}=await r.json();if(id!==sid)return;
-    const bin=atob(pcm),n=bin.length>>1,buf=actx.createBuffer(1,n,rate),ch=buf.getChannelData(0);for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;ch[i]=v/32768}
-    await actx.resume();src=actx.createBufferSource();src.buffer=buf;src.connect(actx.destination);src.start();return}catch{}}
-  if(id===sid)speakDev(t)}
+function ttsChunks(t){const raw=(t.match(/[^.!?]+[.!?]*/g)||[t]).map(s=>s.trim()).filter(Boolean),out=[];for(const s of raw){if(s.length<=110){out.push(s);continue}let parts=(s.match(/[^,;:—]+[,;:—]*/g)||[s]).map(x=>x.trim()).filter(Boolean);if(parts.length<2)parts=s.match(/.{1,100}(?:\s|$)/g)||[s];let cur='';for(const p of parts){if(cur&&(cur+' '+p).length>110){out.push(cur);cur=p}else cur=cur?cur+' '+p:p}if(cur)out.push(cur)}return out.length?out:[t]}
+function ttsBuffer(pcm,rate){try{const bin=atob(pcm),n=bin.length>>1,r=Math.max(8000,Math.min(48000,+rate||24000));if(!n)return null;const buf=actx.createBuffer(1,n,r),ch=buf.getChannelData(0);for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;ch[i]=v/32768}return buf}catch{return null}}
+function ttsSet(s){ttsState=s;audUI();sayUI()}
+function ttsClearAudio(){ttsControllers.forEach(c=>{try{c.abort()}catch{}});ttsControllers.clear();ttsSources.forEach(n=>{try{n.onended=null;n.stop()}catch{}try{n.disconnect()}catch{}});ttsSources=[];ttsLive=0;ttsPending=0;ttsNext=0;ttsHeld.clear();ttsFirst=[];ttsFirstDur=0;clearTimeout(ttsFirstTimer);ttsFirstTimer=null;ttsStarted=false;ttsDevice=false;src=null;ttsSet('idle')}
+function stopSpeech(){sid++;ttsFallback=false;ttsBusyUntil=0;ttsClearAudio();try{speechSynthesis?.cancel()}catch{}}
+function ttsSchedule(buf,id){if(id!==sid||!actx||!buf)return;const now=actx.currentTime,when=Math.max(ttsNext||now+.05,now+.05),node=actx.createBufferSource();node.buffer=buf;node.connect(actx.destination);node.start(when);src=node;ttsSources.push(node);ttsLive++;node.onended=()=>{try{node.disconnect()}catch{}ttsSources=ttsSources.filter(x=>x!==node);ttsLive--;if(id===sid)ttsMaybeDone(id)};ttsNext=when+buf.duration;ttsBusyUntil=Math.max(ttsBusyUntil,ttsNext*1000+250);ttsSet('speaking')}
+function ttsEmit(seq,buf,id){if(id!==sid)return;if(seq<ttsNextSeq)return;if(seq>ttsNextSeq){ttsHeld.set(seq,[...(ttsHeld.get(seq)||[]),buf]);return}ttsSchedule(buf,id);ttsNextSeq++;while(ttsHeld.has(ttsNextSeq)){for(const b of ttsHeld.get(ttsNextSeq))ttsSchedule(b,id);ttsHeld.delete(ttsNextSeq);ttsNextSeq++}}
+function ttsMaybeDone(id){if(id!==sid||ttsDevice||ttsFallback||ttsLive||ttsPending||ttsFirst.length)return;if(ttsFirstTimer){clearTimeout(ttsFirstTimer);ttsFirstTimer=null}ttsSet('idle')}
+function ttsStartBuffered(id){if(id!==sid||ttsStarted||!ttsFirst.length)return;ttsStarted=true;clearTimeout(ttsFirstTimer);ttsFirstTimer=null;const list=ttsFirst;ttsFirst=[];ttsFirstDur=0;list.forEach(x=>ttsEmit(x.seq,x.buf,id));ttsMaybeDone(id)}
+function speakDevChunks(list,id){if(id!==sid)return;const syn=window.speechSynthesis;if(!syn||!list.length){ttsSet('idle');return}ttsDevice=true;ttsSet('loading');const v=pickVoice();let i=0;try{syn.cancel()}catch{}const next=()=>{if(id!==sid)return;if(i>=list.length){ttsBusyUntil=0;ttsDevice=false;ttsSet('idle');return}const u=new SpeechSynthesisUtterance(list[i++]);if(v){u.voice=v;u.lang=v.lang}u.rate=S.rate;u.onstart=()=>{if(id===sid)ttsSet('speaking')};u.onend=()=>next();u.onerror=()=>next();try{syn.speak(u)}catch{ttsDevice=false;ttsSet('idle')}};next()}
+function speakDev(t){speakDevChunks(ttsChunks(t),sid)}
+async function ttsStreamChunk(text,voice,id,seq,onPiece){const ctl=new AbortController();ttsControllers.add(ctl);let got=false;
+  try{const r=await fetch('/api/tts-stream',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice})});if(!r.ok||!r.body)return false;
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+    for(;;){const{value,done}=await rd.read();if(done)break;if(id!==sid)return false;buf+=dec.decode(value,{stream:true});const ls=buf.split('\n');buf=ls.pop();for(const l of ls){if(!l.trim())continue;try{const j=JSON.parse(l);if(j.pcm){const b=ttsBuffer(j.pcm,j.rate);if(b){got=true;onPiece(b)}}if(j.done)return true}catch{}}}
+    return got||!buf.trim()}catch{return false}finally{ttsControllers.delete(ctl)}}
+function ttsFallbackFrom(seq,chunks,id){if(id!==sid||ttsFallback)return;ttsFallback=true;ttsClearAudio();ttsDevice=true;if(Date.now()-ttsErrorAt>8000){ttsErrorAt=Date.now();toast(navigator.onLine?'Using device voice for the rest.':'Offline: using device voice.')}speakDevChunks(chunks.slice(seq),id)}
+async function speakGemini(chunks,id,voice){ttsClearAudio();ttsNext=actx.currentTime+.06;ttsNextSeq=0;ttsHeld.clear();ttsFirst=[];ttsFirstDur=0;ttsStarted=false;ttsFallback=false;ttsSet('loading');ttsFirstTimer=setTimeout(()=>{if(id===sid&&!ttsStarted)ttsStartBuffered(id)},320);let cx=0,launched=false;
+  const launch=()=>{if(ttsFallback||launched||cx>=chunks.length||id!==sid)return;launched=true;const seq=cx++;ttsPending++;let primed=false;ttsStreamChunk(chunks[seq],voice,id,seq,buf=>{if(id!==sid||ttsFallback)return;if(!primed){primed=true;launched=false;if(cx<chunks.length)launch()}if(!ttsStarted){ttsFirst.push({seq,buf});ttsFirstDur+=buf.duration;if(ttsFirstDur>=.22||ttsFirst.length>=2)ttsStartBuffered(id)}else ttsEmit(seq,buf,id)}).then(ok=>{if(id!==sid||ttsFallback)return;ttsPending=Math.max(0,ttsPending-1);if(!ok){ttsFallbackFrom(seq,chunks,id);return}launched=false;if(cx<chunks.length)launch();else ttsMaybeDone(id)})};
+  launch()}
+async function speak(t,force){if(!S.audio&&!force)return;t=clean(t).slice(0,700);if(!t)return;stopSpeech();const id=sid,chunks=ttsChunks(t);ttsBusyUntil=Date.now()+Math.min(20000,t.length*75+1500);ttsSet('loading');
+  if(S.engine==='gemini'&&actx){if(!navigator.onLine){if(Date.now()-ttsOfflineAt>8000){ttsOfflineAt=Date.now();toast('Offline: using device voice.')}if(id===sid)speakDevChunks(chunks,id);return}try{speakGemini(chunks,id,S.gv);return}catch{}}
+  if(id===sid)speakDevChunks(chunks,id)}
 function beep(){try{unlock();const t=actx.currentTime+.02,notes=[[783.99,0,.62,.15],[659.25,.17,.88,.12]];
   notes.forEach(([f,d,dur,vol])=>{const o=actx.createOscillator(),h=actx.createOscillator(),g=actx.createGain(),hg=actx.createGain();
     o.type='sine';h.type='triangle';o.frequency.value=f;h.frequency.value=f*2;
@@ -682,8 +700,9 @@ function beep(){try{unlock();const t=actx.currentTime+.02,notes=[[783.99,0,.62,.
     o.connect(g);h.connect(hg);g.connect(actx.destination);hg.connect(actx.destination);
     o.start(t+d);h.start(t+d);o.stop(t+d+dur+.03);h.stop(t+d+dur*.62+.03)});
   navigator.vibrate?.([70,50,120])}catch{}}
-function audUI(){const b=$('#aud');b.setAttribute('aria-pressed',S.audio);b.classList.toggle('on',S.audio);b.innerHTML=ic(S.audio?'spk':'mute')}
-$('#aud').onclick=()=>{unlock();S.audio=!S.audio;save();audUI();S.audio?speak('Audio on'):stopSpeech()};
+function audUI(){const b=$('#aud'),loading=ttsState==='loading',speaking=ttsState==='speaking';b.setAttribute('aria-pressed',S.audio);b.setAttribute('aria-busy',loading);b.classList.toggle('on',S.audio);b.classList.toggle('busy',loading);b.classList.toggle('speaking',speaking);b.setAttribute('aria-label',loading?'Preparing speech':speaking?'Speaking':'Toggle read aloud');b.innerHTML=ic(S.audio||speaking?'spk':'mute')}
+function sayUI(){const b=$('#csay');if(!b)return;const loading=ttsState==='loading',speaking=ttsState==='speaking';b.classList.toggle('busy',loading);b.classList.toggle('speaking',speaking);b.setAttribute('aria-busy',loading);b.innerHTML=ic(speaking?'stop':'spk')+'Read aloud'}
+$('#aud').onclick=()=>{unlock();S.audio=!S.audio;save();if(S.audio)ttsSet('loading');else stopSpeech();audUI();if(S.audio)speak('Audio on')};
 speechSynthesis?.addEventListener?.('voiceschanged',()=>{});
 function settings(){const vs=voices(),GV=['Kore','Charon','Puck','Aoede','Fenrir','Zephyr'];
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1014,7 +1033,7 @@ function renderCalc(){$('#rat').innerHTML=RAT.map(n=>`<button class="chipb ${S.r
   out.innerHTML=`<div class="res"><div><b>${fmt(chem)} oz</b><span>${ml(chem)} mL ${esc(name)}</span></div><div><b>${fmt(wat)} oz</b><span>${ml(wat)} mL water</span></div></div>`;
   renderCalc.say=`${name} at 1 to ${n}. For a ${size} ${$('#cu').selectedOptions[0].text} container, use ${fmt(chem)} fluid ounces of chemical and ${fmt(wat)} fluid ounces of water.`}
 ['cn','cs','cu','cr'].forEach(id=>{const el=$('#'+id);el.addEventListener('input',renderCalc);el.addEventListener('change',renderCalc)});
-$('#csay').onclick=()=>{unlock();renderCalc.say?speak(renderCalc.say,true):toast('Enter a container size first')};
+$('#csay').onclick=()=>{unlock();if(ttsState!=='idle'){stopSpeech();return}ttsSet('loading');if(renderCalc.say)speak(renderCalc.say,true);else{ttsSet('idle');toast('Enter a container size first')}};
 $('#csave').onclick=()=>{const name=$('#cn').value.trim();if(!name)return toast('Enter a chemical name');const r=+$('#cr').value||S.ratio,i=S.presets.findIndex(p=>p.name.toLowerCase()===name.toLowerCase()),p={name,ratio:r,note:$('#cnote').value.trim()};i<0?S.presets.push(p):S.presets[i]=p;save();renderCalc();toast('Preset saved')};
 
 /* ---------- kit inventory ---------- */
