@@ -73,7 +73,7 @@ textarea.f{padding:14px 15px;resize:vertical;min-height:96px;line-height:1.55}se
 .ck input:active{transform:scale(.98)}.ck input::after{content:"";width:6px;height:12px;border:solid var(--on-accent);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px) scale(0);opacity:0;transition:transform .3s var(--spring),opacity .16s}.ck input:checked{background:var(--g);border-color:var(--g)}.ck input:checked::after{transform:rotate(45deg) translate(-1px,-1px) scale(1);opacity:1}.ck:has(input:checked) span{color:var(--mute);text-decoration:line-through;opacity:.72}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px;border-radius:16px;background:var(--tile-page)}.tile{min-height:86px;border-radius:16px;border:0;background:var(--tile-bg);box-shadow:none;color:var(--tile-text);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;padding:12px;text-align:left;font-weight:600;font-size:14px;letter-spacing:-.01em;transition:transform .15s var(--ease-out),background .15s var(--ease-out)}.tile .i{color:var(--nav-accent);width:24px;height:24px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;stroke-width:2}.tile span{line-height:1.25;color:var(--tile-text)}
 @media(hover:hover){.pill:hover,.btn:hover,.chipb:hover{filter:brightness(1.08)}.tile:hover{background:var(--tile-hi)}.btn:hover .i{transform:translateX(1px)}}
-.res{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.res div{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.045)}.res b{display:block;font:600 32px/1.1 var(--serif);letter-spacing:-.02em;color:var(--g)}.res span{color:var(--mute);font-size:14px;line-height:1.45}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;font-variant-numeric:tabular-nums}.res div{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.045)}.res b{display:block;font:600 32px/1.1 var(--serif);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--g)}.res span{color:var(--mute);font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
 .tm{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;border-top:1px solid var(--line)}.tm b{font:600 30px var(--serif);font-variant-numeric:tabular-nums}.tm.done b{color:var(--bad);animation:blink 1s infinite}
 .pn{border-top:1px solid var(--line);padding:16px 0}.pn:first-of-type{border-top:0}.pn .hd{display:flex;justify-content:space-between;font-weight:600;margin-bottom:10px}.pn .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
 .ok{color:var(--g)}.wn{color:var(--warn)}.bd{color:var(--bad)}
@@ -315,7 +315,10 @@ textarea.f{line-height:1.5}
 #sheet{background:rgba(0,0,0,.78)}
 .seg button.on{background:var(--card2);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 0 0 1px rgba(var(--g-rgb),.28),0 2px 8px rgba(0,0,0,.24)}
 .row>.sel{flex:1;min-width:110px}
-.sel{display:block;width:100%;position:relative;isolation:isolate}
+.mix-size{margin-bottom:12px;gap:12px}.mix-size>.f,.mix-size>.sel{flex:1 1 130px;min-width:130px}
+.sel{display:block;width:100%;position:relative;isolation:isolate}#s-mix .card{overflow:visible}.sel.open{z-index:20}
+#rat{gap:10px 12px;padding:4px 0 2px}#rat .chipb{min-height:44px;padding:0 14px}
+.mix-custom{display:flex;align-items:center;gap:12px;margin-top:12px}.mix-custom .lab{margin:0;flex:none;min-width:78px}.mix-custom .f{flex:1;min-width:100px;max-width:180px}.mix-size .sel-menu{min-width:150px}
 .sel[style]{width:auto}
 .sel-native{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:-1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
 .sel-btn{position:relative;width:100%;min-height:48px;padding:0 42px 0 15px;border:1px solid var(--line);border-radius:13px;background:var(--field2);box-shadow:inset 0 1px 0 rgba(255,255,255,.045);color:var(--text);font:inherit;font-size:16px;font-weight:500;text-align:left;display:flex;align-items:center;cursor:pointer;transition:transform .24s var(--spring),border-color .26s,box-shadow .26s}
@@ -399,10 +402,10 @@ textarea.f{line-height:1.5}
   <div class="sub on" id="s-mix"><div class="card"><h3>Dilution calculator</h3>
     <label class="lab" for="cn" style="margin-top:0">Chemical</label><input class="f" id="cn" list="cl" placeholder="APC, Dark Fury, iron remover…" autocomplete="off">
     <datalist id="cl"><option>APC</option><option>Dark Fury</option><option>Iron remover</option><option>Wheel cleaner</option><option>Snow foam</option><option>Glass cleaner</option><option>Interior cleaner</option></datalist>
-    <label class="lab">Container size</label><div class="row"><input class="f" id="cs" type="number" inputmode="decimal" min="0" placeholder="32"><select class="f" id="cu"><option value="1">oz</option><option value="128">gallon</option><option value="33.814">liter</option><option value="0.033814">mL</option></select></div>
+    <label class="lab">Container size</label><div class="row mix-size"><input class="f" id="cs" type="number" inputmode="decimal" min="0" placeholder="32"><select class="f" id="cu" aria-label="Container unit"><option value="1">oz</option><option value="128">gallon</option><option value="33.814">liter</option><option value="0.033814">mL</option></select></div>
     <label class="lab">Ratio: 1 part chemical to N parts water</label><div class="row" id="rat"></div>
     <div id="cres"></div>
-    <div class="row" style="margin-top:8px"><span class="mut">Custom 1 :</span><input class="f" id="cr" type="number" inputmode="decimal" min="0" placeholder="e.g. 20" style="max-width:120px" aria-label="Custom ratio"></div>
+    <div class="mix-custom"><label class="lab" for="cr">Custom 1 :</label><input class="f" id="cr" type="number" inputmode="decimal" min="0" placeholder="e.g. 20" aria-label="Custom ratio"></div>
     <label class="lab" for="cnote">Notes for this chemical (kept offline)</label><input class="f" id="cnote" placeholder="Dwell time, surfaces, warnings…">
     <div class="row" style="margin-top:12px"><button class="btn pri" id="csay"></button><button class="btn" id="csave">Save preset</button></div>
     <div class="row" id="pre" style="margin-top:12px"></div><p class="hint">Follow the product label. Presets save on this device.</p></div></div>
@@ -1010,7 +1013,7 @@ function renderCalc(){$('#rat').innerHTML=RAT.map(n=>`<button class="chipb ${S.r
   const tot=size*f,chem=tot/(1+n),wat=tot-chem,ml=x=>Math.round(x*29.5735),name=$('#cn').value.trim()||'Chemical';
   out.innerHTML=`<div class="res"><div><b>${fmt(chem)} oz</b><span>${ml(chem)} mL ${esc(name)}</span></div><div><b>${fmt(wat)} oz</b><span>${ml(wat)} mL water</span></div></div>`;
   renderCalc.say=`${name} at 1 to ${n}. For a ${size} ${$('#cu').selectedOptions[0].text} container, use ${fmt(chem)} fluid ounces of chemical and ${fmt(wat)} fluid ounces of water.`}
-['cn','cs','cu','cr'].forEach(id=>$('#'+id).addEventListener('input',renderCalc));
+['cn','cs','cu','cr'].forEach(id=>{const el=$('#'+id);el.addEventListener('input',renderCalc);el.addEventListener('change',renderCalc)});
 $('#csay').onclick=()=>{unlock();renderCalc.say?speak(renderCalc.say,true):toast('Enter a container size first')};
 $('#csave').onclick=()=>{const name=$('#cn').value.trim();if(!name)return toast('Enter a chemical name');const r=+$('#cr').value||S.ratio,i=S.presets.findIndex(p=>p.name.toLowerCase()===name.toLowerCase()),p={name,ratio:r,note:$('#cnote').value.trim()};i<0?S.presets.push(p):S.presets[i]=p;save();renderCalc();toast('Preset saved')};
 
@@ -1633,7 +1636,7 @@ $$('#quick button').forEach(b=>b.onclick=async()=>{const q=+b.dataset.q;
 /* ---------- boot ---------- */
 const net=()=>{$('#off').hidden=navigator.onLine;if(navigator.onLine){cloudSend.offlineWarned=false;if(AUTH.user&&AUTH.token)flushCloud()}};addEventListener('online',net);addEventListener('offline',net);net();
 if(window.visualViewport){const vv=()=>{const vh=visualViewport.height,ih=window.innerHeight;if(vh<ih-180)document.documentElement.style.setProperty('--h',vh+'px');else document.documentElement.style.removeProperty('--h');scrollTo(0,0)};visualViewport.addEventListener('resize',vv);vv()}
-audUI();sendUI();renderAll();renderCalc();renderKit();renderT();renderDepth();renderWx();renderPhotos();loadPaint();
+if(!$('#cs').value)$('#cs').value='32';audUI();sendUI();renderAll();renderCalc();renderKit();renderT();renderDepth();renderWx();renderPhotos();loadPaint();
 if(S.wake&&wakeWhy()){S.wake=false;save()}
 addEventListener('pointerdown',()=>{if(S.wake&&!wakeRec&&!rec&&!busy&&!voiceRun)startWake()});
 addEventListener('pagehide',()=>stopWake());
@@ -1654,7 +1657,7 @@ Promise.all([document.fonts?.ready?.catch(()=>0),new Promise(r=>setTimeout(r,160
   const label=s=>{const o=s.selectedOptions[0]||s.options[0];return o?o.textContent.trim():''};
   const close=()=>{for(const w of document.querySelectorAll('.sel.open')){w.classList.remove('open','up');w.querySelector('.sel-btn')?.setAttribute('aria-expanded','false')}};
   const sync=s=>{const w=s.closest('.sel');if(!w)return;const v=w.querySelector('.sel-val'),b=w.querySelector('.sel-btn');if(v)v.textContent=label(s);w.classList.toggle('has-value',!!s.value);if(b)b.setAttribute('aria-label',s.getAttribute('aria-label')||'Choose '+label(s));for(const o of w.querySelectorAll('.sel-opt'))o.setAttribute('aria-selected',o.dataset.value===s.value?'true':'false')};
-  const place=w=>{const m=w.querySelector('.sel-menu'),r=w.getBoundingClientRect(),h=Math.max(150,Math.min(320,innerHeight-r.bottom-96));m.style.maxHeight=h+'px';w.classList.toggle('up',r.bottom+h>innerHeight-16)};
+  const place=w=>{const m=w.querySelector('.sel-menu'),r=w.getBoundingClientRect(),host=w.closest('.scroll'),hr=host?host.getBoundingClientRect():{bottom:innerHeight},limit=Math.min(innerHeight-16,hr.bottom-8),h=Math.max(120,Math.min(320,limit-r.bottom-8));m.style.maxHeight=h+'px';w.classList.toggle('up',r.bottom+h>limit-4)};
   const open=w=>{close();place(w);w.classList.add('open');w.querySelector('.sel-btn').setAttribute('aria-expanded','true');(w.querySelector('.sel-opt[aria-selected="true"]')||w.querySelector('.sel-opt'))?.focus({preventScroll:true})};
   const choose=(s,v)=>{const w=s.closest('.sel'),old=s.value;s.value=v;sync(s);close();if(old!==v){s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}w?.querySelector('.sel-btn')?.focus({preventScroll:true})};
   const upgrade=root=>{
