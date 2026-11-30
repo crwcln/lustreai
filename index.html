@@ -27,8 +27,12 @@ button,input,select,textarea{font:inherit;color:inherit;touch-action:manipulatio
 .i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 :focus-visible{outline:2px solid var(--g);outline-offset:2px}
 /* splash */
-#splash{position:fixed;inset:0;z-index:99;background:var(--bg) radial-gradient(600px 400px at 50% 40%,rgba(var(--g-rgb),.12),transparent 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .6s var(--ease),visibility 0s .6s}
-#splash.out{opacity:0;visibility:hidden}#splash .lg{width:104px;height:104px}
+#splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;isolation:isolate}
+#splash::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg) radial-gradient(600px 400px at 50% 40%,rgba(var(--g-rgb),.12),transparent 70%);transition:opacity .55s var(--ease)}
+#splash.out::before{opacity:0}
+#splash .lg{position:relative;z-index:1;width:104px;height:104px;transform-origin:center;transition:transform .82s var(--ease-out);will-change:transform}
+#splash .sptext{display:flex;flex-direction:column;align-items:center;gap:18px;transition:opacity .5s var(--ease)}
+#splash.out .sptext{opacity:0}
 #splash h2{font:600 38px var(--serif);letter-spacing:-.02em;animation:up .8s .5s var(--ease) both}#splash p{color:var(--mute);margin-top:-12px;animation:up .8s .7s var(--ease) both}
 .ld{width:130px;height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}.ld::after{content:"";display:block;height:100%;width:40%;border-radius:3px;background:linear-gradient(90deg,transparent,var(--g),transparent);animation:ld 1.1s ease-in-out infinite}
 @keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(330%)}}@keyframes up{from{opacity:0;transform:translateY(10px)}}
@@ -302,11 +306,15 @@ textarea.f{line-height:1.5}
 .top,.dock,.sh,.pill,.chipb,.seg{position:relative}
 .top{background:transparent;border-color:transparent;box-shadow:none}
 .dock{min-height:76px;margin-bottom:0;background:transparent;border:0;box-shadow:none}
-#dock [data-t="ask"]{opacity:1}
+#dock [data-t="ask"]{opacity:1;color:var(--text)}
+#dock [data-t="ask"].on{color:var(--nav-accent)}
 #dock [data-t="ask"]::before{content:'';position:absolute;left:0;right:0;top:-20px;bottom:0;z-index:-1}
-#dock [data-t="ask"] .asklogo{position:relative;width:30px;height:30px;margin:-3.5px 0;border-radius:50%;display:grid;place-items:center;background:var(--nav-accent);transition:transform .28s var(--ease-out),box-shadow .28s var(--ease-out)}
-#dock [data-t="ask"].on .asklogo{transform:scale(1.06);box-shadow:0 0 18px var(--nav-glow)}
-#dock [data-t="ask"] .asklogo .logo{width:24px;height:24px}
+#dock [data-t="ask"] .asklogo{position:relative;width:44px;height:44px;margin:-13px 0 1px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,var(--g),var(--g2));box-shadow:0 0 0 3px var(--dock),0 0 0 4px rgba(var(--g-rgb),.35),0 10px 24px -8px rgba(var(--g-rgb),.85),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .3s var(--spring),box-shadow .3s var(--ease-out),opacity .3s var(--ease-out)}
+#dock [data-t="ask"].on .asklogo{transform:scale(1.08);box-shadow:0 0 0 3px var(--dock),0 0 0 4px rgba(var(--g-rgb),.7),0 14px 30px -6px rgba(var(--g-rgb),1),inset 0 1px 0 rgba(255,255,255,.55)}
+#dock [data-t="ask"] .asklogo .logo{width:31px;height:31px}
+#dock [data-t="ask"] .asklogo.pending{opacity:0}
+#dock [data-t="ask"] .asklogo.landed{animation:askLand .55s var(--spring)}
+@keyframes askLand{0%{opacity:1;transform:scale(.82)}55%{opacity:1;transform:scale(1.1)}100%{opacity:1;transform:scale(1)}}
 #dock [data-t="ask"] .logo circle:first-child{fill:none;stroke:none}
 #dock [data-t="ask"] .logo .a,#dock [data-t="ask"] .logo .a2{stroke:var(--on-accent)!important}
 #dock [data-t="ask"] .logo .dot{fill:var(--on-accent)}
@@ -373,7 +381,7 @@ textarea.f{line-height:1.5}
 </style>
 </head>
 <body>
-<div id="splash"><div class="lg"></div><h2>Lustre</h2><p>Detailing assistant</p><div class="ld"></div></div>
+<div id="splash"><div class="lg"></div><div class="sptext"><h2>Lustre</h2><p>Detailing assistant</p><div class="ld"></div></div></div>
 <div class="app">
 <header class="top"><div class="lg" id="hlogo"></div><div class="brand"><h1>Lustre</h1><div class="verline"><span class="ver" id="ver"></span><button id="wake" type="button" aria-label="Restart Hey Lustre"><i></i><span id="waket">Live</span></button></div></div><span class="grow"></span><button class="pill" id="wxp" aria-label="Site weather"></button><button class="pill" id="aud" aria-label="Audio read-back" aria-pressed="false"></button><button class="pill" id="set" aria-label="Settings"></button></header>
 <div id="off" hidden>Offline: local job work still works. Chat, cloud voice, live weather and Drive sync need a connection.</div>
@@ -1669,7 +1677,19 @@ else{let seen='';try{seen=localStorage.getItem('lustre.seenVersion')||''}catch{}
   if(seen!==SITE_VERSION)setTimeout(()=>{if(!$('#onboard').classList.contains('on')&&!$('#sheet').classList.contains('on'))showUpdates()},2600)}
 if(firstRun)setTimeout(()=>openOnboarding(true),400);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('/sw.js').catch(()=>{});
-Promise.all([document.fonts?.ready?.catch(()=>0),new Promise(r=>setTimeout(r,1600))]).then(()=>{$('#splash').classList.add('out');setTimeout(()=>$('#splash').remove(),800)});
+function endSplash(){
+  const splash=$('#splash');if(!splash)return;
+  const logo=splash.querySelector('.lg');
+  const target=$('#dock [data-t="ask"] .asklogo');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!logo||!target||reduce){splash.classList.add('out');if(logo){logo.style.transition='opacity .4s var(--ease)';logo.style.opacity='0'}if(target){target.classList.add('landed');setTimeout(()=>target.classList.remove('landed'),600)}setTimeout(()=>splash.remove(),700);return}
+  const lr=logo.getBoundingClientRect(),tr=target.getBoundingClientRect();
+  const dx=(tr.left+tr.width/2)-(lr.left+lr.width/2),dy=(tr.top+tr.height/2)-(lr.top+lr.height/2),scale=tr.width/lr.width;
+  target.classList.add('pending');splash.classList.add('out');
+  requestAnimationFrame(()=>{logo.style.transform=`translate(${dx}px,${dy}px) scale(${scale})`});
+  setTimeout(()=>{splash.remove();target.classList.remove('pending');target.classList.add('landed');setTimeout(()=>target.classList.remove('landed'),600)},880);
+}
+Promise.all([document.fonts?.ready?.catch(()=>0),new Promise(r=>setTimeout(r,1600))]).then(endSplash);
 (()=>{
   let uid=0;
   const all=(root,sel)=>[...(root.matches?.(sel)?[root]:[]),...(root.querySelectorAll?.(sel)||[])];
